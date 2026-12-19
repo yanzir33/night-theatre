@@ -521,7 +521,7 @@ MqttMini.prototype.connect = function () {
             self.connected = true; self._retry = 0;
             Object.keys(self.subs).forEach(function (t) { self._doSubscribe(t); });
             clearInterval(self._pingTimer);
-            self._pingTimer = setInterval(function () { self._send(self._packet(0xC0, new Uint8Array(0))); }, 25000);
+            self._pingTimer = setInterval(function () { self._send(self._packet(0xC0, new Uint8Array(0))); }, 15000);
             if (!settled) { settled = true; clearTimeout(timer); resolve(); }
             if (self.onConnect) self.onConnect();
           } else if (!settled) { settled = true; clearTimeout(timer); reject(new Error('connack ' + payload[1])); }
@@ -681,7 +681,7 @@ setConnState('已连接 · '+BROKERS[idx].name);
 }).catch(function(){return hostConnect(order.slice(1))});
 }
 function guestConnect(order,onFail){
-order=order||[0,1,2];
+order=order||[0,1,2,0,1,2];
 if(!order.length){onFail('找不到这个房间：房间码不对，或房主不在线');return}
 var idx=order[0];
 setConnState('正在连接中继…');
@@ -692,7 +692,7 @@ var done=false;
 var timer=setTimeout(function(){
 if(done)return;done=true;m.disconnect();
 guestConnect(order.slice(1),onFail);
-},7000);
+},12000);
 m.onMessage=function(topic,msg){
 var data;try{data=JSON.parse(msg)}catch(e){return}
 if(data.t==='error'&&!S.established){clearTimeout(timer);done=true;m.disconnect();onFail(data.msg);return}
@@ -705,16 +705,27 @@ render();
 };
 m.onConnect=function(){
 m.subscribe(topicAll());m.subscribe(topicPriv(S.secret));
-if(S.established){sendToHost({t:'join'});setConnState('已重连')}
+if(S.established){sendToHost({t:'join'});flushPending();setConnState('已重连')}
 };
 m.onClose=function(){if(S.established)setConnState('连接中断，正在重连…')};
 sendToHost({t:'join'});
+var joinRetry=setInterval(function(){
+if(S.established||done){clearInterval(joinRetry);return}
+sendToHost({t:'join'});
+},2000);
 }).catch(function(){guestConnect(order.slice(1),onFail)});
 }
+var pendingMsgs=[];
 function sendToHost(msg){
 msg.id=S.myId;msg.secret=S.secret;msg.name=S.name;
 if(S.role==='host'){handleClientMsg(msg);return}
 if(S.mqtt&&S.mqtt.connected)S.mqtt.publish(topicC2H(),JSON.stringify(msg));
+else if(msg.t!=='ping'){pendingMsgs.push(msg);if(pendingMsgs.length>20)pendingMsgs.shift()}
+}
+function flushPending(){
+while(pendingMsgs.length&&S.mqtt&&S.mqtt.connected){
+S.mqtt.publish(topicC2H(),JSON.stringify(pendingMsgs.shift()));
+}
 }
 // ============ 主机引擎：狼人杀 ============
 function newPlayer(id,name,secret,bot){
@@ -1082,7 +1093,7 @@ broadcast();
 setInterval(function(){
 if(S.role!=='host'||!H||!S.mqtt||!S.mqtt.connected)return;
 S.mqtt.publish(topicAll(),JSON.stringify({t:'state',pub:publicState()}));
-},8000);
+},5000);
 // 女巫/预言家已死时夜晚自动跳过
 setInterval(function(){
 if(S.role!=='host'||!H)return;
