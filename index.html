@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>夜幕剧场 · 手机剧本杀</title>
+<style>
+  :root{--bg:#0d0a10;--surface:#1a1420;--card:#211a2b;--line:rgba(216,190,150,.16);--ink:#f2ead9;
+    --mut:#b8a98f;--faint:#7d7261;--gold:#d8a94e;--red:#c8402e;--paper:#f4ecd8;--paper-ink:#2b2118;
+    --teal:#43d6c5;--radius:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(120% 55% at 50% -8%,#2a1626 0%,var(--bg) 58%);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:0 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;min-height:100vh}
+  body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:4vh;height:90px;z-index:-1;pointer-events:none;
+    background:radial-gradient(50% 100% at 30% 50%,rgba(216,190,150,.07),transparent 70%),
+    radial-gradient(45% 100% at 72% 50%,rgba(200,64,46,.06),transparent 70%);
+    animation:fogDrift 16s ease-in-out infinite alternate}
+  @keyframes fogDrift{from{transform:translateX(-2.5%)}to{transform:translateX(2.5%)}}
+  .serif{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+  .hero{text-align:center;padding:38px 0 24px}
+  .hero .kicker{letter-spacing:.5em;text-indent:.5em;font-size:11.5px;color:var(--red);font-weight:700;margin:0 0 12px}
+  .hero h1{font-size:52px;font-weight:900;letter-spacing:.16em;text-indent:.16em;line-height:1.2;margin:0}
+  .hero .route{display:flex;align-items:center;gap:10px;justify-content:center;margin:20px auto 4px;max-width:340px;font-size:21px}
+  .hero .route .dash{flex:1;border-top:2px dashed rgba(216,190,150,.4)}
+  .hero .sub{color:var(--mut);font-size:14.5px;margin:10px 0 0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0;
+    box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .card h3{margin:0 0 14px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .paper{background:linear-gradient(180deg,#f7efdb,var(--paper));color:var(--paper-ink);border-radius:6px;
+    padding:20px 18px;box-shadow:0 14px 34px rgba(0,0,0,.45);position:relative}
+  .paper::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:6px 6px 0 0;
+    background:repeating-linear-gradient(90deg,var(--red) 0 14px,transparent 14px 28px);opacity:.75}
+  .paper h4{margin:2px 0 8px;font-size:19px;font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .paper p{line-height:1.85;font-size:15px;margin:8px 0;white-space:pre-wrap}
+  .paper .tag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;
+    padding:3px 10px;border-radius:4px;letter-spacing:.12em}
+  .paper .secret{border-top:1px dashed rgba(43,33,24,.35);margin-top:14px;padding-top:12px}
+  label{display:block;color:var(--mut);font-size:13.5px;margin:14px 0 7px;font-weight:600}
+  input{width:100%;background:#120d18;border:1px solid var(--line);border-radius:12px;color:var(--ink);
+    padding:15px 16px;font-size:16.5px;outline:none;font-family:inherit}
+  input:focus{border-color:var(--gold)}
+  #join-code{text-transform:uppercase;text-align:center;letter-spacing:.5em;text-indent:.5em;font-weight:800;font-size:22px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  button{border:0;border-radius:12px;padding:15px 18px;font-size:16.5px;font-weight:700;cursor:pointer;width:100%;
+    margin:7px 0;min-height:54px;font-family:inherit;transition:transform .08s ease,filter .15s ease,opacity .15s}
+  button:active{transform:scale(.97);filter:brightness(1.08)}
+  button:disabled{opacity:.4}
+  .btn-gold{background:linear-gradient(180deg,#eec27a,var(--gold) 55%,#b9832f);color:#2a1c04;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(185,131,47,.28);letter-spacing:.04em}
+  .btn-red{background:linear-gradient(180deg,#e05a44,var(--red) 55%,#9c2b1d);color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(156,43,29,.3)}
+  .btn-ghost{background:rgba(216,190,150,.06);color:var(--ink);border:1px solid var(--line)}
+  .btn-small{width:auto;padding:9px 16px;font-size:14px;min-height:42px;margin:4px 6px 4px 0;border-radius:999px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12.5px;margin:16px 0 6px;letter-spacing:.2em}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .hint{color:var(--mut);font-size:13.5px;line-height:1.75}
+  .err{color:#ff8a76;min-height:22px;font-size:14px;text-align:center}
+  .center{text-align:center}
+  details.fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:14px 0}
+  details.fold summary{padding:16px 18px;font-weight:700;cursor:pointer;list-style:none;font-size:15.5px}
+  details.fold summary::-webkit-details-marker{display:none}
+  details.fold .fold-body{padding:0 18px 16px;color:var(--mut);font-size:14px;line-height:1.85}
+  .roombar{display:flex;align-items:center;gap:12px;padding:14px 2px 4px}
+  .roombar .rc{font-size:15px;color:var(--mut)} .roombar .rc b{color:var(--gold);font-size:21px;letter-spacing:.18em;
+    font-family:ui-monospace,Menlo,monospace}
+  .roombar button{width:auto;margin:0;padding:11px 18px;min-height:46px;font-size:14px;border-radius:999px;flex:none}
+  .conn{color:var(--faint);font-size:12.5px;text-align:center;padding:2px 0 8px}
+  .phase-wrap{text-align:center;padding:14px 0 4px}
+  .phase{font-size:23px;font-weight:900;letter-spacing:.1em;font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .phase-sub{color:var(--mut);font-size:14px;margin-top:6px}
+  .stepper{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}
+  .stepper i{width:26px;height:5px;border-radius:3px;background:rgba(216,190,150,.18)}
+  .stepper i.on{background:var(--gold)} .stepper i.done{background:rgba(216,169,78,.45)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .opt{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:15px 14px;text-align:left;color:var(--ink);margin:0;min-height:96px;overflow:hidden;
+    box-shadow:0 6px 16px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
+  .opt .ic{font-size:26px;display:block;margin-bottom:7px}
+  .opt b{font-size:16.5px;display:block;margin-bottom:3px}
+  .opt span{color:var(--mut);font-size:12.5px;line-height:1.55;display:block;font-weight:400}
+  .opt.sel{border-color:var(--gold);background:rgba(216,169,78,.1)}
+  .opt.sel::after{content:"✓";position:absolute;top:8px;right:9px;width:26px;height:26px;border:2px solid var(--gold);
+    border-radius:50%;color:var(--gold);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;
+    transform:rotate(-12deg);animation:stamp .28s cubic-bezier(.2,2.2,.4,1) both;background:rgba(216,169,78,.1)}
+  @keyframes stamp{from{transform:rotate(-12deg) scale(2.1);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+  .vote-opt{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;margin:9px 0;padding:13px 15px}
+  .vote-opt .face{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(216,190,150,.1);font-size:23px}
+  .vote-opt b{font-size:16.5px;display:block}
+  .vote-opt span{color:var(--mut);font-size:12.5px;font-weight:400}
+  .script-opt{width:100%;text-align:left;margin:9px 0;padding:16px}
+  .script-opt b{font-size:18px;font-family:"Songti SC","STSong","Noto Serif SC",serif;letter-spacing:.06em}
+  .clue{background:linear-gradient(180deg,#f7efdb,var(--paper));color:var(--paper-ink);border-radius:6px;
+    padding:14px 16px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.35);position:relative}
+  .clue b{font-size:15.5px} .clue p{margin:6px 0 0;font-size:14px;line-height:1.75;color:#4a3a28}
+  .clue .from{font-size:12px;color:#8a6d3b;font-weight:700;letter-spacing:.08em}
+  .clue button{width:auto;min-height:40px;padding:8px 16px;font-size:13.5px;margin:10px 0 0;border-radius:999px}
+  .clue .shared-tag{position:absolute;top:12px;right:12px;color:var(--red);border:2px solid var(--red);
+    font-size:12px;font-weight:900;padding:2px 8px;border-radius:4px;transform:rotate(8deg)}
+  .cast{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px solid var(--line)}
+  .cast:last-child{border-bottom:0}
+  .cast .face{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(216,190,150,.1);font-size:24px}
+  .cast b{font-size:16px} .cast .who{color:var(--gold);font-size:13px;font-weight:700}
+  .cast p{margin:3px 0 0;color:var(--mut);font-size:13px;line-height:1.65}
+  .cast .st{margin-left:auto;flex:none;color:var(--faint);font-size:12px;text-align:right}
+  .tabbar{display:flex;gap:8px;margin:18px 0 4px;background:rgba(216,190,150,.05);border:1px solid var(--line);
+    border-radius:999px;padding:5px}
+  .tabbar button{flex:1;margin:0;min-height:44px;padding:10px 0;font-size:15px;border-radius:999px;background:transparent;color:var(--mut)}
+  .tabbar button.on{background:var(--gold);color:#2a1c04;font-weight:800}
+  .log{font-size:14px;line-height:1.9;color:#d9cdb2}
+  .log div{padding:3px 0;border-bottom:1px dashed rgba(216,190,150,.09)}
+  .chatrow{display:flex;gap:9px;margin-top:12px}
+  .chatrow input{flex:1} .chatrow button{width:auto;margin:0;padding:0 22px;flex:none}
+  .guide{text-align:center;color:var(--mut);font-size:14px;margin:14px 0 2px}
+  .guide b{color:var(--gold)}
+  .waiting{text-align:center;color:var(--faint);font-size:13px;margin-top:10px}
+  #main.anim>*{animation:riseIn .45s ease both}
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #main .btn-gold,#main .btn-red{position:sticky;bottom:14px;z-index:6}
+  .ending-hero{text-align:center;padding:30px 20px 24px}
+  .ending-hero .e-ic{font-size:52px;display:block}
+  #main.anim .ending-hero .e-ic{animation:revealPop .7s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes revealPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+  .ending-hero .e-name{font-size:27px;font-weight:900;letter-spacing:.08em;margin:10px 0 8px;color:#f0d9a0;
+    font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .ending-hero p{color:#d9cdb2;margin:0;line-height:1.85;font-size:14.5px;text-align:left;white-space:pre-wrap}
+  .rank{display:flex;gap:12px;align-items:flex-start;padding:14px 2px;border-bottom:1px solid var(--line)}
+  .rank:last-child{border-bottom:0}
+  #main.anim .rank{animation:riseIn .5s ease both}
+  .rank .medal{font-size:24px;flex:none;width:36px;text-align:center}
+  .rank .r-main{flex:1;min-width:0}
+  .rank .r-name{font-weight:800;font-size:16.5px}
+  .rank .r-sub{color:var(--mut);font-size:12.5px;line-height:1.7}
+  .rank .r-score{text-align:right;flex:none}
+  .rank .r-score b{font-size:21px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .rank .r-score span{display:block;font-size:11.5px;color:var(--mut)}
+  #splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(90% 70% at 50% 42%,rgba(42,22,38,.95),rgba(8,5,10,.97));pointer-events:none;opacity:0}
+  #splash.show{animation:splashIn 1.7s ease forwards}
+  #splash .s-ic{font-size:52px;margin-bottom:14px}
+  #splash .s-title{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:40px;font-weight:900;letter-spacing:.24em;text-indent:.24em}
+  #splash .s-sub{color:var(--mut);margin-top:12px;font-size:15px;letter-spacing:.08em}
+  #splash .s-rule{width:64px;height:2px;background:var(--red);margin-top:20px;border-radius:2px}
+  @keyframes splashIn{0%{opacity:0}16%{opacity:1}78%{opacity:1}100%{opacity:0}}
+  #guide{position:fixed;inset:0;z-index:70;background:rgba(5,3,8,.85);display:flex;align-items:flex-end;justify-content:center}
+  #guide .g-card{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:26px 24px calc(22px + env(safe-area-inset-bottom));
+    width:100%;max-width:560px;animation:riseIn .4s ease both}
+  #guide h2{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:24px;letter-spacing:.1em;margin:0 0 4px}
+  #guide .g-sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+  #guide .g-step{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+  #guide .g-num{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);
+    font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+  #guide .g-step b{display:block;font-size:16px;margin-bottom:2px}
+  #guide .g-step span{color:var(--mut);font-size:14px;line-height:1.55}
+  .soundbtn,.helpbtn{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:50;width:42px;height:42px;min-height:0;
+    margin:0;padding:0;border-radius:50%;background:rgba(26,20,32,.88);border:1px solid var(--line);font-size:18px;color:var(--mut)}
+  .soundbtn{right:14px}.helpbtn{right:64px}
+  #wx-tip{position:fixed;top:0;left:0;right:0;z-index:80;background:#d8a94e;color:#2a1c04;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-size:14.5px;font-weight:700;text-align:center;line-height:1.5}
+  .leave{text-align:center;margin-top:22px}
+  .leave a{color:var(--faint);font-size:13px;cursor:pointer;text-decoration:underline}
+  .hidden{display:none!important}
+  /* ============ 悬疑氛围 + 每本剧本主题 ============ */
+  body{transition:background .8s ease}
+  body::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;
+    background:radial-gradient(115% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  .hero h1{text-shadow:0 0 34px rgba(200,64,46,.35),0 2px 0 rgba(0,0,0,.6)}
+  .hero .kicker{display:flex;align-items:center;gap:14px;justify-content:center}
+  .hero .kicker::before,.hero .kicker::after{content:"";width:44px;height:1px;background:var(--red);opacity:.7}
+  .hero .kicker{white-space:nowrap}
+  @media (max-width:480px){
+    .hero .kicker{font-size:9.5px;letter-spacing:.24em;text-indent:.24em;gap:10px}
+    .hero .kicker::before,.hero .kicker::after{width:20px}
+    .hero h1{font-size:46px}
+  }
+  .phase{text-shadow:0 0 22px var(--glow)}
+  .card{position:relative;background:linear-gradient(180deg,var(--card),var(--surface));
+    border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04)}
+  .card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;
+    background:linear-gradient(180deg,transparent,var(--red),transparent);opacity:.85}
+  button{border-radius:8px;letter-spacing:.06em}
+  .btn-gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:var(--on-gold);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 0 0 4px rgba(0,0,0,.12),0 12px 28px var(--glow)}
+  .btn-red{background:linear-gradient(180deg,#e05a44,var(--red) 55%,#7e1d12);color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 0 4px rgba(0,0,0,.14),0 12px 28px rgba(200,64,46,.32)}
+  .opt{border-radius:10px;background:linear-gradient(180deg,var(--card),var(--surface))}
+  .opt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
+  .opt.sel{border-color:var(--gold);background:linear-gradient(180deg,var(--sel-bg),var(--surface));
+    box-shadow:0 0 0 1px var(--gold),0 10px 26px var(--glow)}
+  .opt.sel::before{background:var(--red)}
+  .opt.sel::after{content:"选";border-color:var(--red);color:var(--red);border-radius:6px;
+    background:rgba(200,64,46,.08);font-size:14px;font-family:"Songti SC","STSong",serif}
+  .paper,.clue{border-radius:3px;
+    background:linear-gradient(180deg,var(--paper-hi),var(--paper) 60%,var(--paper-lo));
+    box-shadow:0 16px 38px rgba(0,0,0,.55)}
+  .clue p{font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .tabbar button.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--on-gold)}
+  .stepper i.on{background:var(--gold);box-shadow:0 0 10px var(--glow)}
+  #splash{background:radial-gradient(90% 70% at 50% 42%,var(--splash-bg),rgba(4,2,6,.98))}
+  #splash .s-title{text-shadow:0 0 30px var(--glow)}
+  .script-opt{border-left:4px solid var(--line)}
+  .script-opt[data-stheme="shenyuan"]{border-left-color:#a8231a}
+  .script-opt[data-stheme="xueshan"]{border-left-color:#9fd8ef}
+  .script-opt[data-stheme="lieche"]{border-left-color:#3f7a52}
+  .script-opt[data-stheme="shenhai"]{border-left-color:#2ee6c8}
+  .script-opt[data-stheme="gubao"]{border-left-color:#9a6ee0}
+  .script-opt[data-stheme="xiaoyuan"]{border-left-color:#7ab8ff}
+  .script-opt[data-stheme="jianghu"]{border-left-color:#c8a24a}
+  .script-opt[data-stheme="zhibo"]{border-left-color:#ff4fd8}
+  :root{--gold-hi:#eec27a;--gold-lo:#b9832f;--on-gold:#2a1c04;--glow:rgba(216,169,78,.28);
+    --sel-bg:rgba(216,169,78,.13);--paper-hi:#f7efdb;--paper-lo:#e9dcbc;--splash-bg:rgba(42,22,38,.95)}
+  /* 雾锁沈园 · 民国宅院：暗红宣纸 */
+  body[data-theme="shenyuan"]{--bg:#130a09;--surface:#1e1110;--card:#281714;--line:rgba(200,162,74,.2);
+    --ink:#f3e6c8;--mut:#c2a87e;--faint:#8a7350;--gold:#c8a24a;--gold-hi:#e6c87c;--gold-lo:#96742c;
+    --red:#a8231a;--paper:#f3e6c8;--paper-hi:#f8eed2;--paper-lo:#e6d3a8;--glow:rgba(168,35,26,.3);
+    --sel-bg:rgba(200,162,74,.14);--splash-bg:rgba(46,14,12,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#331512 0%,var(--bg) 58%)}
+  /* 雪山庄 · 暴风雪：冰蓝 */
+  body[data-theme="xueshan"]{--bg:#08111c;--surface:#0f1e2e;--card:#14283c;--line:rgba(159,216,239,.2);
+    --ink:#e8f4fb;--mut:#a8c6d8;--faint:#6d8ca3;--gold:#9fd8ef;--gold-hi:#cdeffb;--gold-lo:#5fa8c9;
+    --on-gold:#06222f;--red:#d64545;--paper:#eef6fa;--paper-hi:#ffffff;--paper-lo:#d7e8f2;
+    --glow:rgba(159,216,239,.3);--sel-bg:rgba(159,216,239,.13);--splash-bg:rgba(14,36,54,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#14324a 0%,var(--bg) 58%)}
+  /* 午夜列车 · 墨绿黄铜 */
+  body[data-theme="lieche"]{--bg:#0a120d;--surface:#12211a;--card:#182b21;--line:rgba(217,180,91,.2);
+    --ink:#f0e8d2;--mut:#b7ac8c;--faint:#7e765c;--gold:#d9b45b;--gold-hi:#f0d48c;--gold-lo:#a8842f;
+    --red:#b3372a;--paper:#f2e8ce;--paper-hi:#f8f0da;--paper-lo:#e2d2a8;--glow:rgba(217,180,91,.28);
+    --sel-bg:rgba(217,180,91,.13);--splash-bg:rgba(16,42,30,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#173626 0%,var(--bg) 58%)}
+  /* 深海研究所 · 深蓝荧光青 */
+  body[data-theme="shenhai"]{--bg:#03101b;--surface:#072033;--card:#0a2a42;--line:rgba(46,230,200,.22);
+    --ink:#dcf6f2;--mut:#93c4c4;--faint:#5d8a94;--gold:#2ee6c8;--gold-hi:#7ff5e0;--gold-lo:#14a98e;
+    --on-gold:#03251f;--red:#ff5a5a;--paper:#e6f4f2;--paper-hi:#f4fbf9;--paper-lo:#c9e4de;
+    --glow:rgba(46,230,200,.32);--sel-bg:rgba(46,230,200,.12);--splash-bg:rgba(6,38,56,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#0a3550 0%,var(--bg) 58%)}
+  /* 古堡晚宴 · 紫金 */
+  body[data-theme="gubao"]{--bg:#100818;--surface:#1c122e;--card:#251838;--line:rgba(212,175,106,.22);
+    --ink:#f2e9d8;--mut:#bfae94;--faint:#85765e;--gold:#d4af6a;--gold-hi:#ecd096;--gold-lo:#a37f3a;
+    --red:#9a3b8f;--paper:#f4ead4;--paper-hi:#faf2de;--paper-lo:#e4d4ae;--glow:rgba(154,110,224,.32);
+    --sel-bg:rgba(212,175,106,.13);--splash-bg:rgba(38,20,64,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#2c1a4a 0%,var(--bg) 58%)}
+  /* 校园天台 · 暗青蓝 */
+  body[data-theme="xiaoyuan"]{--bg:#0b1220;--surface:#131e33;--card:#182740;--line:rgba(122,184,255,.22);
+    --ink:#e9f1fc;--mut:#a9bcd6;--faint:#6f84a3;--gold:#7ab8ff;--gold-hi:#aed4ff;--gold-lo:#4a86d9;
+    --on-gold:#0a1e38;--red:#ff6b6b;--paper:#eef3fa;--paper-hi:#ffffff;--paper-lo:#d6e2f2;
+    --glow:rgba(122,184,255,.3);--sel-bg:rgba(122,184,255,.13);--splash-bg:rgba(18,36,66,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#1a3358 0%,var(--bg) 58%)}
+  /* 江湖客栈 · 水墨黄沙 */
+  body[data-theme="jianghu"]{--bg:#120d07;--surface:#1f180e;--card:#2a2013;--line:rgba(224,192,132,.22);
+    --ink:#f4ead2;--mut:#c4ae84;--faint:#8d7a56;--gold:#e0c084;--gold-hi:#f4dcab;--gold-lo:#b08d4c;
+    --red:#c0392b;--paper:#f6ecd4;--paper-hi:#fbf3de;--paper-lo:#e8d6ac;--glow:rgba(224,192,132,.3);
+    --sel-bg:rgba(224,192,132,.13);--splash-bg:rgba(48,34,14,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#3a2a12 0%,var(--bg) 58%)}
+  /* 直播间惊魂 · 霓虹粉紫 */
+  body[data-theme="zhibo"]{--bg:#0e0616;--surface:#1a0e2a;--card:#221238;--line:rgba(255,79,216,.24);
+    --ink:#f6eafd;--mut:#c2a6d6;--faint:#8a6fa3;--gold:#ff4fd8;--gold-hi:#ff8ae8;--gold-lo:#c72ba8;
+    --on-gold:#2b0422;--red:#ff3355;--paper:#f8ecfa;--paper-hi:#fff4fd;--paper-lo:#ecd2f2;
+    --glow:rgba(255,79,216,.34);--sel-bg:rgba(255,79,216,.12);--splash-bg:rgba(44,12,64,.95);
+    background:radial-gradient(120% 55% at 50% -8%,#38124e 0%,var(--bg) 58%)}
+
+  /* ============ 主页 · 巫术核心风格 ============ */
+  body:not([data-theme]),body[data-theme=""]{background:radial-gradient(90% 46% at 50% 6%,#4a1942 0%,#0d0b14 62%)}
+  #home .hero{padding:30px 0 18px}
+  #home .hero .kicker{color:#c9a74e;letter-spacing:.34em;text-indent:.34em;font-size:11px;font-weight:600}
+  #home .hero .kicker::before,#home .hero .kicker::after{background:#c9a74e;opacity:.55}
+  .moth-dial{display:block;width:min(76vw,330px);height:auto;margin:6px auto 2px;
+    filter:drop-shadow(0 0 26px rgba(74,25,66,.85))}
+  #home .hero h1{font-family:"Cormorant Garamond","Songti SC","STSong","Noto Serif SC",serif;
+    font-size:58px;font-weight:600;letter-spacing:.14em;text-indent:.14em;color:#f5e7cf;
+    text-shadow:0 0 30px rgba(123,104,174,.45)}
+  #home .hero-en{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:21px;
+    color:#d4af69;margin:6px 0 0;letter-spacing:.04em}
+  #home .hero .sub{color:#b9a8c9;font-size:14px;letter-spacing:.22em;text-indent:.22em;margin-top:14px}
+  #home .card{background:rgba(13,11,20,.72);border:1px solid rgba(201,167,78,.4);border-radius:0;
+    box-shadow:none;padding:24px 20px}
+  #home .card::before{display:none}
+  #home label{color:#c9a74e;font-size:12px;letter-spacing:.18em;font-weight:600}
+  #home input{background:transparent;border:0;border-bottom:1px solid rgba(201,167,78,.45);border-radius:0;
+    color:#f5e7cf;padding:12px 2px;font-family:"Cormorant Garamond","Songti SC",serif;font-size:19px}
+  #home input:focus{border-bottom-color:#ffe0a6}
+  #home input::placeholder{color:#6f6285}
+  #home button{border-radius:0;letter-spacing:.18em;font-weight:600}
+  #home .btn-gold{background:rgba(201,167,78,.15);color:#f5e7cf;
+    border:1px solid #c9a74e;box-shadow:inset 0 0 0 3px rgba(13,11,20,.9),inset 0 0 0 4px rgba(201,167,78,.35)}
+  #home .btn-gold:active{background:rgba(201,167,78,.28)}
+  #home .btn-ghost{background:transparent;color:#d4af69;border:1px solid rgba(201,167,78,.45)}
+  #home .divider{color:#7b68ae;letter-spacing:.3em}
+  #home .divider::before,#home .divider::after{background:rgba(201,167,78,.3)}
+  #home details.fold{background:rgba(13,11,20,.72);border:1px solid rgba(201,167,78,.35);border-radius:0}
+  #home details.fold summary{color:#f5e7cf;font-family:"Songti SC","STSong",serif;letter-spacing:.14em}
+  #home .fold-body{color:#b9a8c9}
+  #home .err{color:#ff9a8a}
+</style>
+</head>
+<body>
+<div id="wx-tip" class="hidden">⚠️ 微信内可能连不上房间<br>点右上角「···」→「在浏览器打开」</div>
+<button class="helpbtn" id="btn-help" title="玩法引导">?</button>
+<button class="soundbtn" id="btn-sound" title="音效开关">🔊</button>
+<div id="splash"><div class="s-ic" id="splash-ic">🎭</div><div class="s-title" id="splash-title"></div><div class="s-sub" id="splash-sub"></div><div class="s-rule"></div></div>
+<div id="guide" class="hidden"><div class="g-card">
+  <h2>开演前，先看三件事</h2>
+  <p class="g-sub">一桩命案，六个嫌疑人。凶手就坐在你们中间。</p>
+  <div class="g-step"><div class="g-num">1</div><div><b>读你的剧本</b><span>每人手机里一份专属剧本：你的身份、经历和秘密。别让旁边的人偷看。</span></div></div>
+  <div class="g-step"><div class="g-num">2</div><div><b>搜证与讨论</b><span>两轮搜证，每轮选两个地点拿线索卡。可以把线索公开到证据板，也可以藏着。</span></div></div>
+  <div class="g-step"><div class="g-num">3</div><div><b>投票指认凶手</b><span>最后投票。指对得分，凶手逃脱也得分；完成你的秘密任务还有额外分。</span></div></div>
+  <button class="btn-gold" id="btn-guide-ok">知道了，开演</button>
+</div></div>
+
+<div id="home">
+  <header class="hero">
+    <p class="kicker">NIGHT THEATRE · MURDER MYSTERY</p>
+    <svg class="moth-dial" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="240" r="214" fill="none" stroke="#c9a74e" stroke-opacity=".45"/>
+      <circle cx="250" cy="240" r="207" fill="none" stroke="#c9a74e" stroke-opacity=".7"/>
+      <ellipse cx="250" cy="240" rx="190" ry="72" fill="none" stroke="#c9a74e" stroke-opacity=".3" transform="rotate(-24 250 240)"/>
+      <ellipse cx="250" cy="240" rx="190" ry="72" fill="none" stroke="#c9a74e" stroke-opacity=".3" transform="rotate(24 250 240)"/>
+      <g stroke="#c9a74e" stroke-opacity=".55">
+        <path d="M250 26v18M250 436v18M36 240h18M446 240h18M99 89l13 13M388 378l13 13M401 89l-13 13M112 378l-13 13"/>
+      </g>
+      <path d="M250 12l9 22-9 22-9-22z" fill="#c9a74e"/>
+      <circle cx="250" cy="240" r="100" fill="#171126" stroke="#c9a74e" stroke-width="1.5"/>
+      <path d="M250 140a100 100 0 0 1 0 200 62 100 0 0 0 0-200z" fill="#f5e7cf" fill-opacity=".92"/>
+      <g fill="#7b68ae" fill-opacity=".5">
+        <circle cx="288" cy="205" r="13"/><circle cx="308" cy="258" r="9"/><circle cx="272" cy="292" r="7"/><circle cx="318" cy="222" r="5"/>
+      </g>
+      <g fill="#a8231a" fill-opacity=".55"><circle cx="296" cy="238" r="2.4"/><circle cx="282" cy="272" r="2"/><circle cx="312" cy="282" r="1.8"/></g>
+      <g stroke="#c9a74e" fill="none" stroke-width="1.6">
+        <path d="M250 438c-38-30-92-34-118-8 22 30 74 38 118 20z"/>
+        <path d="M250 438c38-30 92-34 118-8-22 30-74 38-118 20z"/>
+        <path d="M250 452c-26 16-58 18-76 6 16 22 52 26 76 12z"/>
+        <path d="M250 452c26 16 58 18 76 6-16 22-52 26-76 12z"/>
+        <ellipse cx="250" cy="452" rx="7" ry="24"/>
+        <path d="M246 430c-8-14-20-22-34-26M254 430c8-14 20-22 34-26"/>
+      </g>
+      <circle cx="188" cy="438" r="7" fill="none" stroke="#c9a74e"/>
+      <circle cx="312" cy="438" r="7" fill="none" stroke="#c9a74e"/>
+      <circle cx="188" cy="438" r="2.6" fill="#c9a74e"/>
+      <circle cx="312" cy="438" r="2.6" fill="#c9a74e"/>
+    </svg>
+    <h1 class="serif">夜幕剧场</h1>
+    <p class="hero-en">The Night Theatre</p>
+    <p class="sub">六个嫌疑人 · 一桩命案 · 凶手就在你们中间</p>
+  </header>
+  <div class="card">
+    <label for="nick">你的昵称</label>
+    <input id="nick" maxlength="10" placeholder="比如：小满" autocomplete="off">
+    <button class="btn-gold" id="btn-create" style="margin-top:18px">🎭 创建房间 · 当房主</button>
+    <button class="btn-ghost hidden" id="btn-rejoin">重连上一局</button>
+    <div class="divider">或加入朋友的房间</div>
+    <label for="join-code">6 位房间码</label>
+    <input id="join-code" maxlength="6" placeholder="ABC123" autocomplete="off">
+    <button class="btn-ghost" id="btn-join">输入房间码加入</button>
+    <p class="err" id="home-err"></p>
+  </div>
+  <details class="fold"><summary>📜 玩法说明</summary><div class="fold-body">
+    6 名玩家各拿一个角色剧本（人数不够房主可加机器人）。流程：读剧本 → 第一轮搜证（选 2 个地点拿线索）→ 讨论 → 第二轮搜证 → 讨论 → 投票指认凶手 → 揭晓真相。<br>
+    线索卡只有你自己能看，可以选择公开到证据板。凶手要藏住自己，其他人要找出凶手；每人还有秘密任务，完成额外得分。共 8 个剧本可轮换重玩，每本凶手随机，同一剧本重玩凶手可能换人。
+  </div></details>
+</div>
+
+<div id="game" class="hidden">
+  <div class="roombar">
+    <div class="rc">房间码 <b id="room-code">------</b></div>
+    <div style="flex:1"></div>
+    <button class="btn-ghost" id="btn-invite">复制邀请链接</button>
+  </div>
+  <div class="conn" id="conn-state"></div>
+  <div class="phase-wrap">
+    <div class="phase" id="phase-title"></div>
+    <div class="phase-sub" id="phase-sub"></div>
+    <div class="stepper" id="stepper"></div>
+  </div>
+  <div id="main"></div>
+  <div id="myscript"></div>
+  <div class="tabbar">
+    <button id="tab-evidence" class="on">📌 证据板</button>
+    <button id="tab-cast">🎭 角色表</button>
+    <button id="tab-chat">💬 讨论</button>
+  </div>
+  <div id="panel-evidence"></div>
+  <div id="panel-cast" class="hidden"></div>
+  <div id="panel-chat" class="hidden"></div>
+  <div id="host-controls"></div>
+  <div class="leave"><a id="btn-leave">离开房间</a></div>
+</div>
+<script>
+// Minimal MQTT 3.1.1 client over WebSocket (QoS 0), no dependencies.
+function MqttMini(url, clientId) {
+  this.url = url; this.clientId = clientId;
+  this.ws = null; this.connected = false; this.closed = false;
+  this.subs = {}; this.onMessage = null; this.onConnect = null; this.onClose = null;
+  this._buf = new Uint8Array(0); this._pingTimer = null; this._retry = 0;
+}
+MqttMini.prototype._encStr = function (s) {
+  var b = new TextEncoder().encode(s);
+  var out = new Uint8Array(2 + b.length);
+  out[0] = (b.length >> 8) & 255; out[1] = b.length & 255; out.set(b, 2);
+  return out;
+};
+MqttMini.prototype._encLen = function (n) {
+  var out = [];
+  do { var d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; out.push(d); } while (n > 0);
+  return new Uint8Array(out);
+};
+MqttMini.prototype._packet = function (type, payload) {
+  var head = new Uint8Array([type]); var len = this._encLen(payload.length);
+  var out = new Uint8Array(head.length + len.length + payload.length);
+  out.set(head, 0); out.set(len, head.length); out.set(payload, head.length + len.length);
+  return out;
+};
+MqttMini.prototype._send = function (bytes) {
+  if (this.ws && this.ws.readyState === 1) this.ws.send(bytes);
+};
+MqttMini.prototype.connect = function () {
+  var self = this; this.closed = false;
+  return new Promise(function (resolve, reject) {
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (!settled) { settled = true; try { self.ws && self.ws.close(); } catch (e) {} reject(new Error('timeout')); }
+    }, 12000);
+    var ws;
+    try { ws = new WebSocket(self.url, 'mqtt'); } catch (e) { clearTimeout(timer); reject(e); return; }
+    self.ws = ws; ws.binaryType = 'arraybuffer';
+    ws.onopen = function () {
+      var vh = self._encStr('MQTT');
+      var body = new Uint8Array(vh.length + 4);
+      body.set(vh, 0); body[vh.length] = 4; body[vh.length + 1] = 2; // level 4, clean session
+      body[vh.length + 2] = 0; body[vh.length + 3] = 60; // keepalive 60s
+      var cid = self._encStr(self.clientId);
+      var payload = new Uint8Array(body.length + cid.length);
+      payload.set(body, 0); payload.set(cid, body.length);
+      self._send(self._packet(0x10, payload));
+    };
+    ws.onmessage = function (ev) {
+      var data = new Uint8Array(ev.data);
+      var merged = new Uint8Array(self._buf.length + data.length);
+      merged.set(self._buf, 0); merged.set(data, self._buf.length);
+      self._buf = merged;
+      self._drain(function (type, payload) {
+        if (type === 2) { // CONNACK
+          if (payload[1] === 0) {
+            self.connected = true; self._retry = 0;
+            Object.keys(self.subs).forEach(function (t) { self._doSubscribe(t); });
+            clearInterval(self._pingTimer);
+            self._pingTimer = setInterval(function () { self._send(self._packet(0xC0, new Uint8Array(0))); }, 25000);
+            if (!settled) { settled = true; clearTimeout(timer); resolve(); }
+            if (self.onConnect) self.onConnect();
+          } else if (!settled) { settled = true; clearTimeout(timer); reject(new Error('connack ' + payload[1])); }
+        } else if (type === 3) { // PUBLISH
+          var tlen = (payload[0] << 8) | payload[1];
+          var topic = new TextDecoder().decode(payload.slice(2, 2 + tlen));
+          var msg = new TextDecoder().decode(payload.slice(2 + tlen));
+          if (self.onMessage) self.onMessage(topic, msg);
+        }
+      });
+    };
+    ws.onclose = function () {
+      self.connected = false; clearInterval(self._pingTimer);
+      if (!settled) { settled = true; clearTimeout(timer); reject(new Error('closed')); }
+      if (self.onClose) self.onClose();
+      if (!self.closed) {
+        self._retry++;
+        var wait = Math.min(15000, 1000 * Math.pow(1.6, self._retry));
+        setTimeout(function () { if (!self.closed) self.connect().catch(function () {}); }, wait);
+      }
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  });
+};
+MqttMini.prototype._drain = function (cb) {
+  var buf = this._buf;
+  while (buf.length >= 2) {
+    var mult = 1, len = 0, i = 1, digit;
+    do {
+      if (i >= buf.length) { this._buf = buf; return; }
+      digit = buf[i++]; len += (digit & 127) * mult; mult *= 128;
+    } while (digit & 128);
+    if (buf.length < i + len) break;
+    var type = buf[0] >> 4;
+    var payload = buf.slice(i, i + len);
+    buf = buf.slice(i + len);
+    cb(type, payload);
+  }
+  this._buf = buf;
+};
+MqttMini.prototype._doSubscribe = function (topic) {
+  var t = this._encStr(topic);
+  var payload = new Uint8Array(2 + t.length + 1);
+  payload[0] = 0; payload[1] = 1; payload.set(t, 2); payload[2 + t.length] = 0;
+  this._send(this._packet(0x82, payload));
+};
+MqttMini.prototype.subscribe = function (topic) {
+  this.subs[topic] = true;
+  if (this.connected) this._doSubscribe(topic);
+};
+MqttMini.prototype.publish = function (topic, msg) {
+  var t = this._encStr(topic);
+  var m = new TextEncoder().encode(msg);
+  var payload = new Uint8Array(t.length + m.length);
+  payload.set(t, 0); payload.set(m, t.length);
+  this._send(this._packet(0x30, payload));
+};
+MqttMini.prototype.disconnect = function () {
+  this.closed = true; clearInterval(this._pingTimer);
+  try { this._send(this._packet(0xE0, new Uint8Array(0))); } catch (e) {}
+  try { this.ws && this.ws.close(); } catch (e) {}
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = MqttMini;
+// ============ 剧本数据 ============
+// task.type: accuse=投票指认指定角色 / hide=无人投你 / share=公开至少2张线索 / find=搜到含关键词的线索
+var SCRIPTS=[
+{
+id:'shenyuan',title:'雾锁沈园',tag:'民国 · 宅院毒杀',emoji:'🏮',
+setting:'民国二十六年，江南沈园。老爷沈鹤年六十大寿，宾客散尽后，他被发现死在书房，面前的参茶洒了一地。',
+victim:'沈鹤年，沈园主人，死于书房，疑似中毒。',
+intro:'寿宴当晚，六个人留在沈园过夜。子时更声刚过，书房传来茶杯碎裂声——老爷倒在书桌前，嘴唇发紫。巡捕房的人天亮才到，在此之前，你们要找出凶手。',
+murderer:3,
+truth:'凶手是管家周福。老爷发现他多年做假账、侵吞沈园田产，已写好状纸准备天亮送官。周福在寿宴的参茶里下了砒霜，又伪造了一份遗嘱想把账目做平。茶是他亲手端进书房的，药包的纸角还留在账房的火盆里。',
+chars:[
+{name:'沈文博',role:'大少爷',emoji:'🎩',public:'沈家长子，留洋归来，与父亲关系紧张。',
+ script:'你从上海赶回来给父亲祝寿，却在寿宴上当众吵了一架——父亲要把祖产卖掉一半去填他炒股的窟窿，你坚决反对。散席后你去花园透气，约莫亥时听见书房有动静，没在意。你欠了上海钱庄一大笔债，父亲若死了，你能继承家产还债，这一点你心知肚明，绝不能让人知道。',
+ secret:'你欠钱庄八千大洋，债主已放话要来沈园闹事。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（你的债务不能暴露）。'}},
+{name:'沈清漪',role:'二小姐',emoji:'🌸',public:'沈家女儿，女校教员，性子刚烈。',
+ script:'父亲要把你许配给县长的儿子换取庇护，你在寿宴前与他大吵，扬言要离家出走。晚间你去祠堂给母亲上香，回来时路过厨房，看见一个身影端着托盘往书房方向去，天太黑没看清脸。你包里有一封写给恋人的信，绝不能被家人看到。',
+ secret:'你与女校的同事相恋，已约好下月私奔。',
+ task:{type:'find',key:'信',desc:'秘密任务：搜证时找到与「信」有关的线索并掌握它。'}},
+{name:'柳如烟',role:'姨太太',emoji:'💄',public:'老爷的续弦，原是戏班名角。',
+ script:'你嫁进沈园三年，老爷待你不错，但你总觉得他防着你。寿宴上你敬了老爷三杯酒，散席后回房卸妆，丫鬟可以作证你大半夜没出门——但丫鬟其实被你打发去睡了，你偷偷去过账房，想看看老爷到底给你留了多少体己。',
+ secret:'你偷偷去账房翻过账本，还拿走了一张银票。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（你去过账房的事不能暴露）。'}},
+{name:'周福',role:'管家',emoji:'🧮',public:'在沈园干了三十年的老管家，忠心耿耿。',
+ script:'老爷发现你做假账侵吞田产，状纸都写好了，天亮就要送官。你在寿宴后亲手泡了参茶，把砒霜下进去，端进书房看着老爷喝下。你还伪造了一份遗嘱，把部分田产划到自己名下想做平账目。现在你要做的，是把嫌疑引到别人身上，熬到天亮。',
+ secret:'你是凶手。砒霜是你下的，遗嘱是你伪造的。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'顾一舟',role:'医生',emoji:'🩺',public:'县城名医，老爷的私人医生。',
+ script:'你为老爷调理身体多年，深知他心脏不好。你开的药里有一味附子，用量极讲究。寿宴后你去客房休息，半夜被吵醒，赶到书房时老爷已经没了脉。你一眼看出是中毒，但你怕自己的药方被牵连，第一时间没有声张。',
+ secret:'你开的药方里附子用量超标，若被查出，你的招牌就砸了。',
+ task:{type:'accuse',target:3,desc:'秘密任务：投票指认周福（你隐约觉得他的茶有问题）。'}},
+{name:'白玉兰',role:'戏子',emoji:'🎭',public:'寿宴请来唱堂会的名角，唱完留宿客房。',
+ script:'你在寿宴上唱了《牡丹亭》，老爷赏了你一对玉镯。散席后你在花园练嗓，看见大少爷在花园里来回踱步，神色慌张。你的真实身份是老爷失散多年的私生女，这次来沈园就是想认亲，还没来得及开口，老爷就死了。',
+ secret:'你是老爷的私生女，玉镯里藏着认亲的信物。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索，证明你的清白。'}}
+],
+locations:[
+{name:'书房',emoji:'📚',clues:[
+ {title:'碎茶杯',text:'书桌旁的参茶杯碎成三片，茶渍里有股苦杏仁味。茶是寿宴后送进来的。'},
+ {title:'未寄出的状纸',text:'书桌抽屉里有一封写好的状纸，告的是「管家周福侵吞田产」，落款是老爷，日期就是今天。'},
+ {title:'老爷的药瓶',text:'桌上有顾医生开的药瓶，封口完好，今晚没有打开过。'}]},
+{name:'账房',emoji:'🧾',clues:[
+ {title:'火盆里的纸角',text:'账房火盆里有一片没烧完的纸角，上面印着药铺的标记，还沾着白色粉末。'},
+ {title:'假账本',text:'账本上多处涂改，田租收入与实际对不上，差额去向不明，笔迹是周福的。'},
+ {title:'少了一张银票',text:'钱匣里的银票少了一张，锁没有被撬的痕迹，像是内贼或熟人拿的。'}]},
+{name:'厨房',emoji:'🍵',clues:[
+ {title:'参茶渣',text:'灶台边倒着参茶渣，茶壶是管家专用的那把紫砂壶，平时不许别人碰。'},
+ {title:'砒霜纸包',text:'柴堆后面藏着一个空纸包，标签写着「砒霜」，是城东药铺的包装。'},
+ {title:'厨娘的话',text:'厨娘说：寿宴后的参茶是周管家亲自泡的，还不让她插手，说老爷只喝他泡的。'}]},
+{name:'花园',emoji:'🌿',clues:[
+ {title:'脚印',text:'花园小径上有两串脚印，一串是大少爷的皮鞋，一串是布鞋，往账房方向去。'},
+ {title:'烟头',text:'凉亭里有大少爷抽的洋烟烟头，抽了大半夜的样子。'},
+ {title:'玉镯的盒子',text:'草丛里有个空首饰盒，是老爷赏给白玉兰的那对玉镯的盒子。'}]},
+{name:'客房',emoji:'🛏️',clues:[
+ {title:'顾医生的药方',text:'顾医生的药箱里有药方，附子用量写得比常规多了一倍，旁边有他自己的批注「慎用」。'},
+ {title:'私奔的信',text:'二小姐的行李里压着一封信，约好下月在火车站见面，落款是个男人的名字。'},
+ {title:'戏服口袋',text:'白玉兰的戏服口袋里有一块旧玉佩，刻着「沈」字，年头很久了。'}]},
+{name:'祠堂',emoji:'🕯️',clues:[
+ {title:'新上的香',text:'祠堂的香是二小姐晚间上的，香灰还完整，她确实来过。'},
+ {title:'伪造的遗嘱',text:'供桌下压着一份遗嘱，把城西田产划给周福，字迹模仿老爷，但「鹤」字少了一点。'},
+ {title:'族谱',text:'族谱上老爷名下只有一子一女，但有一页被撕掉的痕迹。'}]}
+]},
+{
+id:'xueshan',title:'雪山庄的第七封信',tag:'现代 · 暴风雪山庄',emoji:'❄️',
+setting:'海拔三千米的雪山庄，暴风雪封了山。著名作家江临渊被发现死在书房，门窗反锁，桌上摊着他新书的手稿。',
+victim:'江临渊，畅销作家，死于书房，头部重伤。',
+intro:'江临渊邀请六位故人来山庄过冬，宣布新书《第七封信》即将出版。午夜，书房传来重物倒地声，众人撞开门时，他已倒在血泊中，凶器是桌上的铜镇纸。暴风雪封山，警察三天后才能到。',
+murderer:2,
+truth:'凶手是徒弟陆子谦。《第七封信》其实是他写的，江临渊抢了他的稿子署自己的名，还威胁他敢声张就封杀他。争执中陆子谦抓起铜镇纸砸了下去，事后伪造了门窗反锁的密室——他用细线从门缝拉上了插销。',
+chars:[
+{name:'苏晚晴',role:'妻子',emoji:'💍',public:'江临渊的妻子，婚姻名存实亡。',
+ script:'你和江临渊分居两年，这次来是谈离婚的。他死活不肯分一半版税给你。晚间你去找他谈，听见书房里有人在吵架，你没进去，怕又吵起来。你在走廊站了很久，听见一个年轻男人的声音说「那是我的东西」。',
+ secret:'你已请好律师，准备起诉离婚并索要一半财产。',
+ task:{type:'accuse',target:2,desc:'秘密任务：投票指认陆子谦（你听见了年轻男人的声音）。'}},
+{name:'程野',role:'编辑',emoji:'📖',public:'出版社编辑，新书的责任编辑。',
+ script:'《第七封信》的稿子是你经手的，你越看越觉得文风不像江临渊——太年轻、太锋利。你私下问过他，他含糊其辞。你这次来山庄，就是想当面问清楚署名问题，因为出版社已经收到匿名举报信了。',
+ secret:'你收到了匿名举报信，称新书是代笔，你还没上报出版社。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索，把真相摆到台面上。'}},
+{name:'陆子谦',role:'徒弟',emoji:'✍️',public:'江临渊的徒弟兼助理，沉默寡言。',
+ script:'《第七封信》每一个字都是你写的。江临渊拿走稿子署上自己的名，还说你敢声张就让你在文坛混不下去。午夜你去书房最后一次求他，他冷笑着撕了你的原稿底稿。你抓起铜镇纸……等你回过神，他已经倒下了。你用细线拉上门插销，伪造密室，回到自己房间。',
+ secret:'你是凶手。书是你写的，人是你杀的。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'老马',role:'厨师',emoji:'🍳',public:'山庄的厨师，在山上干了十年。',
+ script:'你给江临渊做了十年饭，他脾气差，经常骂你。晚间你送夜宵去书房，听见里面摔东西，没敢敲门。你偷偷往山庄的酒窖里藏了私酒卖给登山客，这事不能让庄主知道——现在庄主死了，你更怕被查。',
+ secret:'你私藏私酒倒卖，酒窖里有你的账本。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（私酒的事不能暴露）。'}},
+{name:'林小鹿',role:'摄影师',emoji:'📷',public:'来拍雪山专题的摄影师，江临渊的忘年交。',
+ script:'你整晚在露台拍星空，相机定时连拍。午夜前后你的镜头正对着书房的窗户——照片里也许拍到了什么，但你还没来得及看。你和江临渊其实是忘年交，他答应给你的摄影集写序。',
+ secret:'你的相机里可能有关键照片，但你怕惹麻烦没敢看。',
+ task:{type:'find',key:'照片',desc:'秘密任务：搜证时找到与「照片」有关的线索并掌握它。'}},
+{name:'方律师',role:'律师',emoji:'⚖️',public:'江临渊的私人律师，来处理遗嘱。',
+ script:'江临渊上周刚改了遗嘱，把大部分财产留给了一个叫「陆子谦」的人，条件是他终身不得声张某件事。你这次来就是带遗嘱副本给他确认。午夜你听见动静，第一个赶到书房门口，门是反锁的。',
+ secret:'新遗嘱把大部分财产留给了陆子谦，你还没告诉任何人。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（遗嘱内容要等警方来再公布）。'}}
+],
+locations:[
+{name:'书房',emoji:'📚',clues:[
+ {title:'铜镇纸',text:'凶器铜镇纸上只有江临渊和陆子谦的指纹——陆子谦平时负责整理书房。'},
+ {title:'门缝的细线',text:'书房门插销上缠着一截细线，另一头有拉扯的痕迹。密室是伪造的。'},
+ {title:'撕碎的底稿',text:'废纸篓里有撕碎的手稿，字迹清秀，落款处能拼出一个「谦」字。'}]},
+{name:'徒弟的房间',emoji:'🛏️',clues:[
+ {title:'原稿底稿',text:'陆子谦的行李箱底层压着《第七封信》的完整底稿，每页都有他的批注和日期。'},
+ {title:'带血的袖口',text:'衣柜里一件衬衫的袖口有洗过的血迹，还没干透。'},
+ {title:'退稿信',text:'一封出版社的退稿信，收件人是陆子谦，日期在三年前。'}]},
+{name:'露台',emoji:'🔭',clues:[
+ {title:'定时照片',text:'林小鹿的相机连拍照片里，午夜时分书房窗前站着一个年轻男人的身影。'},
+ {title:'雪地脚印',text:'露台雪地上只有林小鹿一个人的脚印，她整晚没离开过露台。'},
+ {title:'望远镜',text:'望远镜对着书房窗户，镜片上有雾气，像是被人用过。'}]},
+{name:'酒窖',emoji:'🍷',clues:[
+ {title:'私酒账本',text:'酒窖角落藏着老马倒卖私酒的账本，数目不小。'},
+ {title:'碎酒瓶',text:'地上有碎酒瓶，是江临渊常喝的那种，瓶口有唇印。'},
+ {title:'备用钥匙',text:'酒窖墙上挂着山庄各房间的备用钥匙，书房的那把不见了。'}]},
+{name:'客厅',emoji:'🛋️',clues:[
+ {title:'匿名举报信',text:'程野的包里有一封匿名信：「《第七封信》是代笔，作者另有其人。」'},
+ {title:'离婚协议',text:'苏晚晴的行李里有拟好的离婚协议，财产分割一栏写得密密麻麻。'},
+ {title:'壁炉灰烬',text:'壁炉里烧过纸，灰烬里有一角出版社的信纸。'}]},
+{name:'律师的房间',emoji:'💼',clues:[
+ {title:'遗嘱副本',text:'方律师的公文包里有新遗嘱副本：大部分财产留给陆子谦，附带保密条件。'},
+ {title:'录音笔',text:'录音笔里有江临渊的留言：「子谦的事，烂在肚子里。」'},
+ {title:'航班信息',text:'方律师订了明天一早的机票下山，看来他急着离开。'}]}
+]},
+{
+id:'lieche',title:'午夜列车',tag:'近代 · 列车谋杀',emoji:'🚂',
+setting:'开往北平的夜班列车，头等车厢。富商赵德海被发现死在包厢里，胸口插着一把裁纸刀。',
+victim:'赵德海，富商，死于头等包厢，胸口中刀。',
+intro:'列车在暴雪中临时停车，乘警巡查时发现赵德海死在包厢中。车厢里六个人各怀心事，列车长下令封锁车厢，天亮到站前，必须找出凶手。',
+murderer:5,
+truth:'凶手是乘警韩铁生。十年前赵德海做假药害死了他妹妹，他改名换姓混上这趟车，就是为报仇。午夜他以查票为名进入包厢，用裁纸刀刺死了赵德海，又把刀柄擦干净，伪装成外人作案。',
+chars:[
+{name:'老郑',role:'列车长',emoji:'🧑‍✈️',public:'在这条线上跑了二十年的列车长。',
+ script:'赵德海是你的老乘客，出手阔绰。你私下帮他带过几次私货，收了不少好处。今晚他上车时神色慌张，说有人要害他，让你多留意。你巡查时发现包厢门虚掩，进去就看见他倒在血泊里。',
+ secret:'你帮赵德海走私过货物，收过他的钱。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（走私的事不能暴露）。'}},
+{name:'玫瑰',role:'歌女',emoji:'🎤',public:'去北平赶场的歌女，赵德海的旧情人。',
+ script:'赵德海曾包养你两年，又把你甩了。今晚你在餐车唱歌，他派人送来一束花和一张纸条，约你午夜去包厢「叙旧」。你没去，你恨他，但你没杀他。你去洗手间补妆时，看见一个穿制服的人从包厢方向快步走开。',
+ secret:'赵德海约你午夜见面的纸条还在你包里。',
+ task:{type:'accuse',target:5,desc:'秘密任务：投票指认韩铁生（你看见穿制服的人从包厢出来）。'}},
+{name:'钱老板',role:'商人',emoji:'💰',public:'赵德海的生意伙伴，欠他一大笔钱。',
+ script:'你欠赵德海三万大洋，他扬言到北平就让你破产。今晚你去包厢求他宽限，他把你骂了出来，你在走廊站了很久。你包里有一把裁纸刀——和凶器一模一样的那种，你怕极了，偷偷把刀藏进了座位底下。',
+ secret:'你也有一把同款裁纸刀，你把它藏起来了。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（你的裁纸刀不能被发现是你藏的）。'}},
+{name:'小石头',role:'学生',emoji:'🎒',public:'去北平求学的穷学生，买的站票。',
+ script:'你买不起头等票，偷偷溜进头等车厢想找个空座睡一觉。你躲在行李架后面，看见乘警午夜进了赵德海的包厢，出来时手上好像沾了什么。你不敢出声，怕被赶下车。',
+ secret:'你逃票溜进头等车厢，你看见乘警进过包厢。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索，把你看到的说出来。'}},
+{name:'神父',role:'神父',emoji:'✝️',public:'去北平教堂的神父，一路沉默祷告。',
+ script:'赵德海晚间来找你忏悔，说他十年前卖假药害死过人，良心不安。你为他做了告解，答应保密。他死后，你一直在纠结要不要说出忏悔的内容。你的圣经里夹着他写下的忏悔书。',
+ secret:'赵德海向你忏悔过假药害人的事，忏悔书在你圣经里。',
+ task:{type:'find',key:'忏悔',desc:'秘密任务：搜证时找到与「忏悔」有关的线索并掌握它。'}},
+{name:'韩铁生',role:'乘警',emoji:'👮',public:'随车乘警，负责车厢治安。',
+ script:'十年前，赵德海的假药害死了你妹妹，她才十七岁。你改名换姓考进铁路局，就为等这一天。午夜你以查票为名进了包厢，他认出了你，还想用钱收买。你用桌上的裁纸刀刺进他胸口，擦净刀柄，锁门离开。现在你要把嫌疑引向欠债的钱老板。',
+ secret:'你是凶手。你为妹妹报了仇。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}}
+],
+locations:[
+{name:'包厢',emoji:'🚪',clues:[
+ {title:'裁纸刀',text:'凶器裁纸刀的刀柄被擦得很干净，但刀刃根部卡着一丝制服的蓝色布料纤维。'},
+ {title:'查票记录',text:'包厢门边的查票夹上，午夜的查票签章是韩铁生的，时间正是案发前后。'},
+ {title:'一束花',text:'桌上有一束玫瑰花和没写完的纸条：「玫瑰，午夜来叙旧……」'}]},
+{name:'餐车',emoji:'🍽️',clues:[
+ {title:'点歌单',text:'玫瑰整晚在餐车唱歌，点歌单和乐队都能证明她午夜时在台上。'},
+ {title:'酒杯',text:'赵德海点的酒只喝了一半就回了包厢，说要等一个人。'},
+ {title:'服务生的话',text:'服务生说：午夜前后，乘警韩铁生在餐车门口站了很久，一直盯着包厢方向。'}]},
+{name:'行李架',emoji:'🧳',clues:[
+ {title:'座位下的裁纸刀',text:'钱老板座位底下藏着一把裁纸刀，和凶器同款，但刀身干净，没有血迹。'},
+ {title:'学生的书包',text:'行李架后面有小石头的书包，他显然在头等车厢躲了很久。'},
+ {title:'旧报纸',text:'一张十年前的旧报纸，头条是「假药害人，少女殒命」，被反复翻看过。'}]},
+{name:'洗手间',emoji:'🚿',clues:[
+ {title:'血手印',text:'洗手池边有一个淡淡的血手印，像是有人在这里洗过手。'},
+ {title:'口红',text:'镜子边落着玫瑰的口红，她来补过妆，时间在午夜之前。'},
+ {title:'制服纽扣',text:'地上有一颗乘警制服的纽扣，线头是刚扯断的。'}]},
+{name:'乘警室',emoji:'🔦',clues:[
+ {title:'妹妹的照片',text:'韩铁生的抽屉里有一张少女的照片，背面写着「小妹，哥替你讨公道」。'},
+ {title:'调班记录',text:'韩铁生是主动和同事换班才上这趟车的，原本今晚不该他值班。'},
+ {title:'巡查表',text:'巡查表上午夜那一栏是空白的，他没有按规定巡查，或者去了别的地方。'}]},
+{name:'神父的座位',emoji:'📿',clues:[
+ {title:'忏悔书',text:'神父的圣经里夹着赵德海的忏悔书：「十年前我卖假药，害死了一个十七岁的姑娘……」'},
+ {title:'十字架',text:'神父的十字架掉在包厢门口的走廊上，他晚间去过包厢方向。'},
+ {title:'车票',text:'神父的车票是到北平的，座位离包厢很远。'}]}
+]},
+{
+id:'shenhai',title:'深海研究所',tag:'科幻 · 海底密室',emoji:'🌊',
+setting:'海底三百米的深海研究所，与世隔绝。所长陈海峰被发现死在实验室，氧气面罩被人动了手脚。',
+victim:'陈海峰，研究所所长，死于实验室，疑似窒息。',
+intro:'研究所与海面的通讯因风暴中断，六个人困在海底。清晨，实验室的警报响起——陈所长倒在实验台前，面罩的氧气管被切断。补给船三天后才来，凶手就在你们六人之中。',
+murderer:1,
+truth:'凶手是副所长林岚。陈海峰发现她篡改实验数据骗取经费，准备上报。林岚利用自己管理氧气系统的权限，远程切断了实验室的供氧，又切断面罩氧气管伪装成事故。她的操作日志里留下了痕迹。',
+chars:[
+{name:'陈海峰的助理小吴',role:'助理',emoji:'🧑‍🔬',public:'所长的助理，刚入职半年。',
+ script:'你负责整理所长的实验记录。昨晚所长让你备份一份数据，说「这份数据能救命」。你备份时瞥见数据里有几处明显对不上，像是被人改过。今早你第一个发现所长倒在实验室，吓得腿都软了。',
+ secret:'你备份了所长的数据，里面有被篡改的痕迹。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索，把数据异常说出来。'}},
+{name:'林岚',role:'副所长',emoji:'👩‍🔬',public:'副所长，负责氧气与生命维持系统。',
+ script:'你篡改实验数据骗了三年经费，陈海峰发现了，扬言要上报，你的职业生涯就完了。昨夜你远程切断了实验室的供氧，又潜入实验室切断他的面罩氧气管，伪装成设备事故。你以为做得天衣无缝，但操作日志你忘了删干净。',
+ secret:'你是凶手。你切断了氧气，伪造了事故。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'老赵',role:'工程师',emoji:'🔧',public:'研究所的工程师，管所有设备。',
+ script:'氧气系统是你维护的，出了事你第一个被怀疑。你昨晚检修时发现供氧阀门被人远程操作过，操作账号不是你的。你把日志截了图，但你怕惹事，没敢声张。你和所长因为设备预算吵过很多次。',
+ secret:'你截下了供氧阀门的异常操作日志。',
+ task:{type:'accuse',target:1,desc:'秘密任务：投票指认林岚（只有她有远程操作氧气的权限）。'}},
+{name:'苏医生',role:'医生',emoji:'🩺',public:'研究所的随队医生。',
+ script:'你检查了尸体，死因是窒息，但面罩氧气管的切口很整齐，不像老化断裂。你和陈海峰是大学同学，他生前跟你提过「所里有人造假」。你昨晚在医务室值班，听见走廊有脚步声往实验室方向去。',
+ secret:'你知道所长生前怀疑有人造假，他没告诉你是谁。',
+ task:{type:'find',key:'切口',desc:'秘密任务：搜证时找到与「切口」有关的线索并掌握它。'}},
+{name:'阿强',role:'潜水员',emoji:'🤿',public:'深海潜水员，负责舱外作业。',
+ script:'你昨天舱外作业时，发现研究所外壁的通讯天线是被人故意弄坏的，不是风暴。你还没来得及报告，所长就死了。你欠所长一条命——三年前潜水事故是他把你拉回来的。',
+ secret:'通讯天线是人为破坏的，你还没告诉任何人。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你（天线的事要等查清再说）。'}},
+{name:'小记者',role:'记者',emoji:'📰',public:'来做深海专题的记者，被困在研究所。',
+ script:'你来研究所是想挖「深海经费黑幕」的料，线人告诉你数据造假的事。昨晚你偷偷在走廊录音，录到一段压低声音的争吵，提到「经费」和「上报」。录音里另一个人的声音，你越听越耳熟。',
+ secret:'你录到了争吵的录音，里面提到了经费造假。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索，把黑幕揭出来。'}}
+],
+locations:[
+{name:'实验室',emoji:'🔬',clues:[
+ {title:'面罩切口',text:'氧气管的切口整齐平滑，是被利器切断的，不是老化断裂。'},
+ {title:'实验记录',text:'所长的实验记录最后一页写着：「数据被篡改，已备份，明日上报。」'},
+ {title:'门禁记录',text:'实验室门禁显示：昨夜 23:40 有人刷卡进入，卡号属于副所长林岚。'}]},
+{name:'氧气控制室',emoji:'🫧',clues:[
+ {title:'操作日志',text:'供氧阀门在昨夜 23:35 被远程关闭，操作账号是林岚的，日志有删除痕迹但没删干净。'},
+ {title:'权限名单',text:'有远程操作氧气系统权限的只有两个人：所长和副所长林岚。'},
+ {title:'老赵的截图',text:'老赵的平板里有供氧阀门异常操作的截图，时间戳完整。'}]},
+{name:'医务室',emoji:'🏥',clues:[
+ {title:'尸检记录',text:'苏医生的记录：死者窒息而亡，面罩内有挣扎痕迹，不像意外。'},
+ {title:'值班表',text:'苏医生整晚在医务室值班，监控能证明她没去过实验室。'},
+ {title:'镇定剂',text:'药柜里少了一支镇定剂，登记本上没有记录。'}]},
+{name:'潜水舱',emoji:'🤿',clues:[
+ {title:'天线照片',text:'阿强拍的照片：通讯天线的线缆是被剪断的，切口整齐。'},
+ {title:'潜水服',text:'阿强的潜水服整齐挂着，昨夜没有出舱记录。'},
+ {title:'工具箱',text:'工具箱里的剪线钳少了一把，登记借用的是林岚。'}]},
+{name:'宿舍区',emoji:'🛏️',clues:[
+ {title:'录音笔',text:'小记者的录音笔里有一段争吵录音，女声说：「经费的事，你敢上报试试！」'},
+ {title:'备份硬盘',text:'小吴的抽屉里有备份硬盘，里面的数据有多处篡改痕迹。'},
+ {title:'未发的邮件',text:'林岚电脑里有一封未发出的邮件草稿：「陈所长，数据问题我们可以再谈……」'}]},
+{name:'数据中心',emoji:'💾',clues:[
+ {title:'篡改痕迹',text:'近三年的实验数据有多处人为修改，修改账号指向副所长办公室。'},
+ {title:'经费流水',text:'经费流水显示大笔资金流向一家空壳公司，法人是林岚的亲戚。'},
+ {title:'监控盲区',text:'实验室走廊的监控在昨夜 23:30-23:50 被人为关闭，关闭权限在副所长账号下。'}]}
+]}
+];
+var BOT_LINES=['我先说说我知道的，你们听听有没有破绽。','这条线索很关键，大家仔细看。','我觉得凶手就在我们中间，而且很冷静。','别急着下结论，先把证据对齐。','我昨晚听见了动静，但我不确定是谁。','谁的时间线对不上，谁就有问题。'];
+// 机器人台词模板：{me}自己的角色名 {role}身份 {target}被怀疑者角色名 {clue}线索标题
+var BOT_TALK={
+ open:['我是{me}，{role}。先把话说清楚：人不是我杀的。','我是{me}。昨晚的事，我知道的都会说。','我是{me}，{role}。咱们一个一个对时间线吧。'],
+ share:['我公开一条线索：「{clue}」。你们仔细品。','这条线索我藏不住了：「{clue}」，看看指向谁。','搜证时我找到「{clue}」，这很关键，大家看证据板。'],
+ suspect:['我怀疑{target}，他的时间线对不上。','{target}刚才的说法有漏洞，我盯上他了。','要我说，{target}最可疑，他一直在回避问题。','证据慢慢指向{target}了，他最好解释清楚。'],
+ defend:['别盯着我，我昨晚的行踪经得起查。','我要是凶手，还会把线索公开出来吗？','怀疑我可以，但请拿证据说话。','我和死者没有仇，我没有动机。'],
+ deflect:['与其怀疑我，不如看看{target}昨晚去了哪。','{target}一直不说话，是不是心虚？','我提醒一句：{target}的嫌疑还没洗清。'],
+ generic:['这条线索和谁有关，大家想想。','凶手就在我们中间，而且装得很像。','谁在撒谎，谁的细节就对不上。','先别急着投票，把证据对齐再说。','昨晚的动静不止一处，有人在说谎。','动机、时间、证据，三样都对上的人就是凶手。'],
+ vote:['我投{target}，证据指向他。','这一票我给{target}，他解释不清。','想来想去，还是{target}最可疑。']
+};
+// ============ 追加剧本 + 凶手变体 ============
+// 每本两个凶手变体，开局随机抽一个；变体覆盖凶手的剧本/秘密/真相
+var VARIANTS={
+shenyuan:[
+{murderer:3,truth:'凶手是管家周福。老爷发现他多年做假账、侵吞沈园田产，已写好状纸准备天亮送官。周福在寿宴的参茶里下了砒霜，又伪造了一份遗嘱想把账目做平。茶是他亲手端进书房的，药包的纸角还留在账房的火盆里。'},
+{murderer:2,script:'老爷要纳新的姨太太，还要把你赶出沈园，你听见他和周福商量分你的体己钱。寿宴后你偷偷去厨房，在周福泡好的参茶里加了砒霜——药是你托人从城东药铺买的，本想毒死老爷的狗泄愤。你端茶时手抖得厉害，现在你要把嫌疑全推给周福，他的假账正好是现成的替罪羊。',
+ secret:'你是凶手。砒霜是你下在参茶里的。',
+ truth:'凶手是姨太太柳如烟。老爷要纳新姨太太并把她赶出沈园，她在周福泡好的参茶里加了砒霜，又故意留下账房的痕迹嫁祸周福。周福的假账是真的，但人不是他杀的——药包纸角和厨房的砒霜纸包，才是真正的凶器来源。'}],
+xueshan:[
+{murderer:2,truth:'凶手是徒弟陆子谦。《第七封信》其实是他写的，江临渊抢了他的稿子署自己的名，还威胁他敢声张就封杀他。争执中陆子谦抓起铜镇纸砸了下去，事后伪造了门窗反锁的密室——他用细线从门缝拉上了插销。'},
+{murderer:0,script:'江临渊死活不肯离婚分财产，还拿你当年的把柄威胁你。午夜你去书房摊牌，他冷笑着说你一分钱都拿不到。你抓起铜镇纸砸了下去。回过神后，你用细线从门缝拉上插销伪造密室，回到房间装睡。你听见的「年轻男人声音」是你编的，为的是嫁祸徒弟陆子谦。',
+ secret:'你是凶手。你为离婚财产杀了丈夫。',
+ truth:'凶手是妻子苏晚晴。江临渊拒绝离婚分产并以把柄相威胁，她在书房争执中用铜镇纸杀了他，伪造密室，并编造「听见年轻男人声音」嫁祸徒弟。陆子谦的代笔之怨是真的，但他没有动手。'}],
+lieche:[
+{murderer:5,truth:'凶手是乘警韩铁生。十年前赵德海做假药害死了他妹妹，他改名换姓混上这趟车，就是为报仇。午夜他以查票为名进入包厢，用裁纸刀刺死了赵德海，又把刀柄擦干净，伪装成外人作案。'},
+{murderer:2,script:'赵德海逼你还三万大洋，还说到北平就让你破产、让你的家人流落街头。午夜你带着裁纸刀去包厢求他，他把你骂得狗血淋头，还说要把你的欠条卖给黑帮。你一刀刺进他胸口，擦净刀柄逃回座位，把自己的另一把裁纸刀藏进座位底下。现在你要把嫌疑引向乘警和歌女。',
+ secret:'你是凶手。你为债务杀了赵德海。',
+ truth:'凶手是商人钱老板。赵德海逼债并威胁卖欠条给黑帮，他在包厢争执中用裁纸刀杀了人。乘警韩铁生的复仇之心是真的，但他还没来得及动手；座位下藏的裁纸刀是钱老板的障眼法，真正的凶器他擦净后留在了现场。'}],
+shenhai:[
+{murderer:1,truth:'凶手是副所长林岚。陈海峰发现她篡改实验数据骗取经费，准备上报。林岚利用自己管理氧气系统的权限，远程切断了实验室的供氧，又切断面罩氧气管伪装成事故。她的操作日志里留下了痕迹。'},
+{murderer:0,script:'所长发现备份数据是你动的手脚——你为了讨好林岚、保住这份工作，帮她改了数据。所长说天亮就上报，你和林岚一起完蛋。你偷了林岚的门禁卡，潜入实验室切断面罩氧气管，又用她的账号远程关了供氧，伪装成她干的。现在你要把一切推给林岚。',
+ secret:'你是凶手。你帮林岚造假，又嫁祸她杀人。',
+ truth:'凶手是助理小吴。他帮林岚篡改数据被所长发现，偷用林岚的门禁卡和账号切断氧气杀人嫁祸。林岚造假骗经费是真的，但杀人的是小吴——门禁和日志指向她，正是嫁祸的设计。'}]
+};
+SCRIPTS.push(
+{
+id:'gubao',title:'古堡晚宴',tag:'西式 · 古堡继承',emoji:'🏰',
+setting:'苏格兰高地的古堡，伯爵的生日晚宴。伯爵被发现死在书房，酒杯里有毒。',
+victim:'伯爵，古堡主人，死于书房，疑似中毒。',
+intro:'伯爵在晚宴上宣布要修改遗嘱，午夜便死在书房。暴风雨冲断了山路，六位客人困在古堡里，天亮前必须找出凶手。',
+murderer:1,
+truth:'凶手是长子爱德华。伯爵要把古堡传给私生子，他在父亲的酒里下了毒，又伪造遗嘱。毒药瓶藏在他的猎装口袋里。',
+chars:[
+{name:'爱德华',role:'长子',emoji:'🤴',public:'伯爵长子，古堡的法定继承人。',
+ script:'父亲要在晚宴上宣布把古堡传给那个私生子，你这个长子什么都得不到。你在他的酒里下了毒，看着他端回书房。你还伪造了一份遗嘱，把古堡留给自己。现在你要装作悲痛，把嫌疑引向私生子。',
+ secret:'你是凶手。你为继承权毒杀了父亲。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'伊莎贝拉',role:'女儿',emoji:'👸',public:'伯爵女儿，与父亲关系亲近。',
+ script:'你早就知道父亲有个私生子，还见过他。晚宴上父亲宣布改遗嘱，你并不意外。晚间你去花园散步，看见管家端着酒盘往书房去。你偷偷把母亲的珠宝藏了起来，怕被新遗嘱分走。',
+ secret:'你藏起了母亲的珠宝，怕被分走。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'管家詹姆斯',role:'管家',emoji:'🎩',public:'在古堡服务四十年的老管家。',
+ script:'你为伯爵服务四十年，知道他所有的秘密，包括私生子。晚宴的酒是你亲手开的，送到书房的也是你。你在酒窖里偷喝了伯爵珍藏的红酒，还往里面兑了水，这事不能让人知道。',
+ secret:'你偷喝并兑水了伯爵的珍藏红酒。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'医生沃森',role:'医生',emoji:'🩺',public:'伯爵的私人医生。',
+ script:'你为伯爵调理心脏多年，他喝的酒里若有毒，你一眼能闻出来。晚宴后你去检查他的药，发现药瓶被人动过。你欠了赌债，伯爵曾借钱给你，你怕这事被翻出来。',
+ secret:'你欠赌债，伯爵曾借钱给你。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索。'}},
+{name:'画家雨果',role:'画家',emoji:'🎨',public:'来为伯爵画肖像的画家。',
+ script:'你其实是伯爵的私生子，这次来古堡是父亲安排的相认。晚宴上他宣布改遗嘱，就是要把古堡给你。你整晚在画室，听见走廊有脚步声往书房去。你的画里藏着你和父亲的合影。',
+ secret:'你是伯爵的私生子，古堡的新继承人。',
+ task:{type:'find',key:'遗嘱',desc:'秘密任务：搜证时找到与「遗嘱」有关的线索并掌握它。'}},
+{name:'女仆玛丽',role:'女仆',emoji:'🧹',public:'古堡的女仆，机灵勤快。',
+ script:'你打扫书房时，看见长子爱德华在父亲的酒柜前站了很久，手里攥着什么。你不敢声张，怕丢了工作。你偷偷拿了晚宴剩下的银器想卖钱，这事不能让人知道。',
+ secret:'你偷拿了古堡的银器。',
+ task:{type:'accuse',target:0,desc:'秘密任务：投票指认爱德华（你看见他在酒柜前鬼鬼祟祟）。'}}
+],
+locations:[
+{name:'书房',emoji:'📚',clues:[
+ {title:'毒酒杯',text:'伯爵的酒杯里有苦杏仁味，毒是下在酒里的。'},
+ {title:'新遗嘱',text:'书桌上有一份新遗嘱，古堡传给画家雨果，落款是伯爵本人。'},
+ {title:'伪造的遗嘱',text:'抽屉里还有一份遗嘱把古堡留给爱德华，签名笔迹发抖，像是模仿的。'}]},
+{name:'酒窖',emoji:'🍷',clues:[
+ {title:'兑水的红酒',text:'珍藏红酒被兑了水，管家詹姆斯的酒杯还放在旁边。'},
+ {title:'毒药瓶',text:'酒架后面藏着一个小毒药瓶，标签被撕掉了。'},
+ {title:'开瓶记录',text:'晚宴的酒是管家亲手开的，记录完整，没有外人碰过酒瓶。'}]},
+{name:'画室',emoji:'🎨',clues:[
+ {title:'父子合影',text:'雨果的画夹里有一张他和伯爵的合影，背面写着「吾儿」。'},
+ {title:'未完成的肖像',text:'伯爵的肖像画了一半，画家整晚都在画室赶工。'},
+ {title:'颜料味',text:'画室里只有颜料味，没有毒药的味道。'}]},
+{name:'猎装间',emoji:'🧥',clues:[
+ {title:'猎装口袋',text:'爱德华的猎装口袋里有毒药瓶的盖子，和酒窖的毒药瓶正好配对。'},
+ {title:'猎枪',text:'猎枪整齐挂着，今晚没有动过。'},
+ {title:'泥靴子',text:'一双沾泥的靴子，是女仆玛丽的，她去过花园。'}]},
+{name:'花园',emoji:'🌹',clues:[
+ {title:'脚印',text:'花园小径上有伊莎贝拉的脚印，她晚间散过步。'},
+ {title:'藏起的珠宝',text:'玫瑰丛下埋着一盒珠宝，是伯爵夫人的遗物。'},
+ {title:'碎酒杯',text:'草丛里有个碎酒杯，杯口有口红印。'}]},
+{name:'仆人房',emoji:'🛏️',clues:[
+ {title:'银器',text:'玛丽的床底下藏着晚宴的银器，还没来得及卖。'},
+ {title:'赌债借条',text:'沃森医生的行李里有赌债借条，债主是伯爵。'},
+ {title:'管家的日记',text:'詹姆斯的日记写着：「老爷要把古堡给那个孩子，长子怕是要疯了。」'}]}
+]},
+{
+id:'xiaoyuan',title:'校园天台',tag:'现代 · 校园悬疑',emoji:'🏫',
+setting:'重点高中，校庆前夜。学生会主席被发现死在天台，身边散落着校庆的节目单。',
+victim:'林一帆，学生会主席，死于天台，头部重伤。',
+intro:'校庆彩排结束后，林一帆被发现倒在天台，头撞在栏杆上。六个和他关系最近的人被留在学校配合调查，天亮前要找出真相。',
+murderer:4,
+truth:'凶手是副主席周子航。林一帆发现他挪用学生会经费，还要上报学校。争执中周子航推了他一把，他撞上栏杆。周子航伪造了自杀遗书想蒙混过关。',
+chars:[
+{name:'苏小曼',role:'文艺委员',emoji:'🎤',public:'校庆晚会主持人，林一帆的搭档。',
+ script:'你和林一帆一起主持晚会，配合默契。彩排后你去天台透气，看见他和周子航在吵架，你没敢过去。你暗恋林一帆，手机里全是偷拍他的照片，这事不能让人知道。',
+ secret:'你暗恋林一帆，手机里有偷拍的照片。',
+ task:{type:'accuse',target:4,desc:'秘密任务：投票指认周子航（你看见他们吵架）。'}},
+{name:'班主任王老师',role:'班主任',emoji:'👩‍🏫',public:'高三班主任，负责校庆统筹。',
+ script:'校庆的经费是你审批的，你发现账目对不上，正要查。晚间你去天台找林一帆谈经费，他已经不在了。你私下收过家长的购物卡，怕被牵连出来。',
+ secret:'你收过家长的购物卡。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'校队队长阿飞',role:'体育生',emoji:'🏀',public:'篮球队队长，和林一帆有过节。',
+ script:'林一帆砍了篮球队的经费，你当众和他吵过，还放话要教训他。彩排后你在操场练球，队友能作证。你偷偷翻墙出去上网的事不能让老师知道。',
+ secret:'你翻墙出去上过网，还被门卫记了名。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'学霸陈静',role:'学习委员',emoji:'📚',public:'年级第一，林一帆的竞争对手。',
+ script:'你和林一帆争保送名额，表面和气。你发现学生会账目有问题，偷偷复印了账本准备举报。晚间你在教室自习，听见天台方向有喊声。你复印账本的事不能让人知道。',
+ secret:'你复印了学生会账本，准备举报挪用经费。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索。'}},
+{name:'周子航',role:'副主席',emoji:'🎓',public:'学生会副主席，林一帆的左右手。',
+ script:'你挪用了学生会三万经费去炒鞋，林一帆发现了，要上报学校。彩排后你们在天台吵起来，他说要让你身败名裂，你推了他一把，他撞上栏杆倒下。你伪造了自杀遗书放在他身边，逃回宿舍。现在你要把嫌疑引向阿飞。',
+ secret:'你是凶手。你挪用经费，推死了林一帆。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'门卫老李',role:'门卫',emoji:'🔦',public:'学校门卫，守了二十年校门。',
+ script:'你巡逻时听见天台有吵架声，赶上去时林一帆已经倒了，旁边站着一个人影跑下楼梯。你老花眼，没看清是谁。你偷偷在门卫室养了只猫，怕被学校发现。',
+ secret:'你在门卫室偷偷养猫。',
+ task:{type:'find',key:'遗书',desc:'秘密任务：搜证时找到与「遗书」有关的线索并掌握它。'}}
+],
+locations:[
+{name:'天台',emoji:'🌃',clues:[
+ {title:'伪造的遗书',text:'林一帆身边的遗书字迹工整，但「帆」字写错了偏旁，不像他本人写的。'},
+ {title:'栏杆上的血迹',text:'栏杆上有撞击血迹，高度和推搡倒下的位置吻合。'},
+ {title:'节目单',text:'散落的节目单上，主持人一栏苏小曼的名字被圈了起来。'}]},
+{name:'学生会办公室',emoji:'🗂️',clues:[
+ {title:'经费账本',text:'学生会账本有三万经费去向不明，审批人是周子航。'},
+ {title:'炒鞋记录',text:'办公室电脑里有周子航炒鞋的交易记录，金额和缺失经费对得上。'},
+ {title:'保送名单',text:'保送候选名单上，林一帆和陈静并列第一。'}]},
+{name:'操场',emoji:'🏀',clues:[
+ {title:'练球记录',text:'阿飞整晚在操场练球，队友和监控都能证明。'},
+ {title:'翻墙的痕迹',text:'围墙边有翻墙的脚印，是阿飞的鞋码，时间在昨晚。'},
+ {title:'篮球',text:'篮球上沾着天台的灰，但阿飞说他没上过天台。'}]},
+{name:'教室',emoji:'✏️',clues:[
+ {title:'复印的账本',text:'陈静的书包里有复印的学生会账本，标注了挪用的款项。'},
+ {title:'自习签到',text:'陈静的自习签到完整，她整晚在教室。'},
+ {title:'购物卡',text:'王老师的抽屉里有家长送的购物卡，还没拆封。'}]},
+{name:'宿舍',emoji:'🛏️',clues:[
+ {title:'周子航的鞋',text:'周子航的鞋底沾着天台的灰和一点血迹，他说自己没上过天台。'},
+ {title:'手机照片',text:'苏小曼的手机里全是偷拍林一帆的照片，最后一张拍到天台吵架的背影。'},
+ {title:'门卫的猫',text:'门卫室里藏着一只猫，老李养了半年了。'}]},
+{name:'门卫室',emoji:'🔦',clues:[
+ {title:'巡逻记录',text:'老李的巡逻记录写着：21:40 天台有吵架声，21:45 发现林一帆倒地。'},
+ {title:'监控硬盘',text:'天台楼梯口的监控硬盘被人拔走了，插口还有新划痕。'},
+ {title:'访客登记',text:'今晚没有校外人员进过学校。'}]}
+]},
+{
+id:'jianghu',title:'江湖客栈',tag:'武侠 · 客栈命案',emoji:'⚔️',
+setting:'大漠边缘的龙门客栈，风沙封路。武林盟主被发现死在客房，胸口插着自己的剑。',
+victim:'沈盟主，武林盟主，死于客房，胸口中剑。',
+intro:'武林大会前夜，沈盟主死在龙门客栈。风沙封路，六位江湖人困在客栈里。盟主的剑插在自己胸口，是自杀还是他杀？天亮前必须有个交代。',
+murderer:2,
+truth:'凶手是剑客独孤寒。沈盟主当年灭了他满门，他隐姓埋名拜入盟主门下，昨夜以请教剑法为名进入客房，用盟主自己的剑杀了他，伪装成自杀。',
+chars:[
+{name:'老板娘金镶玉',role:'客栈老板',emoji:'🍶',public:'龙门客栈老板娘，八面玲珑。',
+ script:'你在大漠开客栈二十年，什么江湖恩怨没见过。沈盟主昨夜要了酒菜，你亲自送去，看见他房里还有个年轻人。你私下卖过假酒给过路客商，这事不能声张。',
+ secret:'你卖过假酒，酒窖里有兑水的酒坛。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'少林武僧慧明',role:'武僧',emoji:'🧘',public:'少林寺武僧，来参加武林大会。',
+ script:'你奉师命来送请柬，晚间在后院练功，听见客房方向有剑鸣声。你破过酒戒，昨夜偷喝了客栈的酒，怕被师门知道。你的禅杖上有新磕痕，是练功时撞的。',
+ secret:'你破了酒戒，昨夜偷喝了酒。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'剑客独孤寒',role:'剑客',emoji:'🗡️',public:'沈盟主的关门弟子，剑法超群。',
+ script:'十年前沈盟主灭你满门，你改名换姓拜他为师，就等这一天。昨夜你以请教剑法为名进入客房，他认出了你的剑招，你用他的剑刺进他胸口，伪装成自杀。现在你要把嫌疑引向来历不明的镖师。',
+ secret:'你是凶手。你为满门报了仇。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'镖师赵铁山',role:'镖师',emoji:'🐎',public:'押镖路过客栈的镖师。',
+ script:'你押的镖是沈盟主托运的宝物，昨夜你去客房交镖，他已经睡了，你没进去。你私下打开镖箱看过，里面是盟主令牌，你动了贪念又放回去了。这事不能让人知道。',
+ secret:'你私下打开过镖箱，看见了盟主令牌。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索。'}},
+{name:'神医华九针',role:'神医',emoji:'🩺',public:'江湖神医，被请来给盟主看病。',
+ script:'沈盟主有旧伤，你为他针灸多年。昨夜你去复诊，发现他已经死了，剑伤的角度不像自杀——自杀的人剑刃会偏。你怕惹麻烦，第一时间没声张。你卖过假药给山贼，这事不能让人知道。',
+ secret:'你卖过假药给山贼。',
+ task:{type:'accuse',target:2,desc:'秘密任务：投票指认独孤寒（剑伤角度不对，像高手所为）。'}},
+{name:'歌女小凤仙',role:'歌女',emoji:'🎵',public:'客栈卖唱的歌女。',
+ script:'你每晚在客栈卖唱，昨夜看见独孤寒从盟主客房出来，袖口沾着血。你不敢声张，怕被灭口。你的真实身份是盟主失散的女儿，来客栈就是想认亲。',
+ secret:'你是盟主失散的女儿。',
+ task:{type:'find',key:'令牌',desc:'秘密任务：搜证时找到与「令牌」有关的线索并掌握它。'}}
+],
+locations:[
+{name:'客房',emoji:'🚪',clues:[
+ {title:'剑伤角度',text:'剑从左胸斜入，角度刁钻，自杀的人很难刺出这个角度，像是高手所为。'},
+ {title:'盟主令牌',text:'枕头下压着盟主令牌，完好无损，凶手不是为财。'},
+ {title:'酒菜',text:'桌上酒菜只动了一副碗筷，盟主昨夜没有宴客。'}]},
+{name:'酒窖',emoji:'🍶',clues:[
+ {title:'兑水的酒',text:'酒窖里有兑水的酒坛，老板娘卖假酒的证据。'},
+ {title:'空酒坛',text:'一个空酒坛边有武僧的念珠，慧明昨夜来偷喝过。'},
+ {title:'脚印',text:'酒窖地面有两种脚印，一种是老板娘的绣鞋，一种是男人的布鞋。'}]},
+{name:'后院',emoji:'🌵',clues:[
+ {title:'练功痕迹',text:'后院木桩上有禅杖的磕痕，慧明整晚在后院练功。'},
+ {title:'剑痕',text:'墙上有新鲜剑痕，是独孤寒的剑招「寒江独钓」的痕迹。'},
+ {title:'马厩',text:'镖师的马整晚在马厩，赵铁山没有夜里出门。'}]},
+{name:'镖箱',emoji:'📦',clues:[
+ {title:'打开的镖箱',text:'镖箱的封条被人打开又粘上，里面是盟主令牌的仿品。'},
+ {title:'镖单',text:'镖单上写着托运人是沈盟主，收货人是少林寺。'},
+ {title:'贪念的纸条',text:'镖箱夹层有赵铁山写的纸条：「令牌在手，号令江湖」又被划掉了。'}]},
+{name:'歌女的房间',emoji:'🎵',clues:[
+ {title:'认亲的玉佩',text:'小凤仙的妆匣里有半块玉佩，和盟主身上的半块正好配对。'},
+ {title:'血袖口的目击',text:'小凤仙的日记写着：昨夜看见独孤寒从盟主房里出来，袖口有血。'},
+ {title:'卖唱的赏钱',text:'赏钱袋子里有盟主赏的金叶子。'}]},
+{name:'神医的药箱',emoji:'💊',clues:[
+ {title:'假药',text:'药箱底层有假药，华九针卖给山贼的那种。'},
+ {title:'针灸记录',text:'盟主的针灸记录完整，昨夜复诊时他已经死了。'},
+ {title:'剑伤图',text:'华九针画了剑伤角度图，标注「非自杀，高手所为」。'}]}
+]},
+{
+id:'zhibo',title:'直播间惊魂',tag:'现代 · 网红直播',emoji:'📱',
+setting:'网红孵化基地的直播间，千万粉丝主播在直播中途倒下，再没醒来。',
+victim:'阿Ken，千万粉丝主播，死于直播间，疑似中毒。',
+intro:'阿Ken在直播带货时喝了一口水，突然倒下，直播间百万观众目睹。警方封锁了基地，六个在场的人必须在天亮前找出是谁在水里下了毒。',
+murderer:3,
+truth:'凶手是助理小周。阿Ken长期压榨助理、克扣工资，还威胁要封杀他。小周在他的水杯里下了安眠药过量致死，又删了后台监控。',
+chars:[
+{name:'经纪人莉姐',role:'经纪人',emoji:'💼',public:'阿Ken的经纪人，雷厉风行。',
+ script:'阿Ken是你一手捧红的，他最近想跳槽单干，你气得不行。直播前你和他吵了一架，摔门而去。你私下挪用了他的商务款，这事不能让人知道。',
+ secret:'你挪用了阿Ken的商务款。',
+ task:{type:'hide',desc:'秘密任务：不要让任何人投票指认你。'}},
+{name:'女主播小甜甜',role:'女主播',emoji:'🎀',public:'和阿Ken炒CP的女主播。',
+ script:'你和阿Ken是合约情侣，私下他对你很冷漠。你发现他劈腿了新来的实习生，直播前哭了一场。你在化妆间补妆时，看见助理小周往阿Ken的水杯方向去。',
+ secret:'你和阿Ken是合约情侣，他劈腿了。',
+ task:{type:'accuse',target:3,desc:'秘密任务：投票指认小周（你看见他碰过水杯）。'}},
+{name:'运营老王',role:'运营',emoji:'📊',public:'直播间运营，管数据和后台。',
+ script:'你负责直播后台，监控和数据都归你管。阿Ken倒下后你第一时间切了直播，但监控录像少了一段——不是你删的。你刷过数据帮阿Ken冲榜，这事不能让人知道。',
+ secret:'你帮阿Ken刷过数据冲榜。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索。'}},
+{name:'助理小周',role:'助理',emoji:'🧑‍💼',public:'阿Ken的助理，任劳任怨。',
+ script:'阿Ken克扣你工资、让你睡仓库、还威胁封杀你。你把安眠药碾碎放进他的水杯，本想让他出丑，没想到剂量过大致死。你删了后台监控，装作什么都不知道。现在你要把嫌疑引向经纪人莉姐。',
+ secret:'你是凶手。你在水杯里下了安眠药。',
+ task:{type:'escape',desc:'秘密任务：逃脱指认——不要成为得票最高的人。'}},
+{name:'实习生小美',role:'实习生',emoji:'🌸',public:'新来的实习生，负责选品。',
+ script:'你刚入职一个月，阿Ken对你很照顾，你们私下在交往。直播前你给他送过水，但水杯是助理小周递给你的。你怕恋情曝光，一直不敢声张。',
+ secret:'你和阿Ken私下在交往。',
+ task:{type:'find',key:'水杯',desc:'秘密任务：搜证时找到与「水杯」有关的线索并掌握它。'}},
+{name:'保安大刘',role:'保安',emoji:'🛡️',public:'基地保安，守夜班。',
+ script:'你整晚在基地巡逻，看见经纪人莉姐和阿Ken吵架摔门，也看见助理小周在茶水间待了很久。你偷偷在基地睡过觉，巡逻记录是补填的，这事不能让人知道。',
+ secret:'你值夜班时睡过觉，巡逻记录是补的。',
+ task:{type:'share',desc:'秘密任务：公开至少 2 张你搜到的线索。'}}
+],
+locations:[
+{name:'直播间',emoji:'🎥',clues:[
+ {title:'水杯',text:'阿Ken的水杯里有安眠药残留，杯壁上有指纹，不止他一个人的。'},
+ {title:'直播回放',text:'回放里阿Ken喝水前，助理小周在镜头外递了水杯。'},
+ {title:'提词器',text:'提词器上写着今晚的带货话术，没有异常。'}]},
+{name:'茶水间',emoji:'☕',clues:[
+ {title:'安眠药瓶',text:'垃圾桶里有安眠药瓶，标签被撕了，瓶盖上有小周的指纹。'},
+ {title:'碾药的勺子',text:'水槽里有一把勺子，沾着白色粉末。'},
+ {title:'监控死角',text:'茶水间是监控死角，谁来过只有目击者知道。'}]},
+{name:'后台机房',emoji:'🖥️',clues:[
+ {title:'删掉的监控',text:'监控录像少了直播前十分钟，删除账号是助理小周的。'},
+ {title:'刷数据记录',text:'后台有刷数据的脚本记录，运营老王操作的。'},
+ {title:'商务款流水',text:'商务款有一笔流向莉姐的私人账户。'}]},
+{name:'化妆间',emoji:'💄',clues:[
+ {title:'哭花的妆',text:'小甜甜的化妆台上有哭湿的纸巾，她直播前哭过。'},
+ {title:'合约',text:'抽屉里有小甜甜和阿Ken的合约情侣协议。'},
+ {title:'实习生的工牌',text:'小美的工牌落在化妆间，她来过这里。'}]},
+{name:'仓库',emoji:'📦',clues:[
+ {title:'助理的床铺',text:'仓库角落有小周的床铺，他被要求睡在仓库里。'},
+ {title:'克扣工资单',text:'小周的工资单显示连续三个月被克扣，只发一半。'},
+ {title:'选品样品',text:'小美负责的选品样品堆在这里，整齐没动过。'}]},
+{name:'保安室',emoji:'🛡️',clues:[
+ {title:'巡逻记录',text:'大刘的巡逻记录字迹潦草，像是事后补填的。'},
+ {title:'目击记录',text:'大刘的本子上记着：21:10 莉姐摔门，21:25 小周在茶水间。'},
+ {title:'睡袋',text:'保安室里有睡袋，大刘值夜班睡过觉。'}]}
+]}
+);
+// 新剧本的备选凶手变体
+VARIANTS.gubao=[
+{murderer:0,truth:'凶手是长子爱德华。伯爵要把古堡传给私生子，他在父亲的酒里下了毒，又伪造遗嘱。毒药瓶藏在他的猎装口袋里。'},
+{murderer:2,script:'伯爵发现你偷喝珍藏红酒还要辞退你，你四十年的体面全毁了。晚宴后你送酒去书房，趁他不注意在酒杯里下了毒——毒药是你从猎装间偷的。你故意留下猎装口袋的瓶盖嫁祸爱德华。现在你要装作忠心耿耿的老管家。',
+ secret:'你是凶手。你为保住体面毒杀了伯爵。',
+ truth:'凶手是管家詹姆斯。伯爵要因偷酒辞退他，他在送酒时下毒，并把毒药瓶盖放进爱德华的猎装口袋嫁祸。爱德华的继承之争是真的，但动手的是管家。'}];
+VARIANTS.xiaoyuan=[
+{murderer:4,truth:'凶手是副主席周子航。林一帆发现他挪用学生会经费，还要上报学校。争执中周子航推了他一把，他撞上栏杆。周子航伪造了自杀遗书想蒙混过关。'},
+{murderer:2,script:'林一帆砍了篮球队经费，还当众羞辱你。彩排后你翻墙回来想找他算账，在天台吵起来，你推了他一把，他撞上栏杆倒下。你伪造了自杀遗书，逃回操场装作练球。现在你要把嫌疑引向周子航，他的经费问题正好是替罪羊。',
+ secret:'你是凶手。你推死了林一帆。',
+ truth:'凶手是校队队长阿飞。林一帆砍经费并羞辱他，天台争执中他推倒了林一帆并伪造遗书。周子航挪用经费是真的，但人不是他杀的；篮球上的天台灰和翻墙痕迹才是关键。'}];
+VARIANTS.jianghu=[
+{murderer:2,truth:'凶手是剑客独孤寒。沈盟主当年灭了他满门，他隐姓埋名拜入盟主门下，昨夜以请教剑法为名进入客房，用盟主自己的剑杀了他，伪装成自杀。'},
+{murderer:3,script:'镖箱里的盟主令牌让你起了贪念，你夜里潜入客房想偷令牌，被沈盟主发现。扭打中你用他的剑刺死了他，伪装成自杀，逃回房间。你把镖箱封条重新粘好，装作什么都没发生。现在你要把嫌疑引向独孤寒。',
+ secret:'你是凶手。你为盟主令牌杀了人。',
+ truth:'凶手是镖师赵铁山。他夜里潜入客房偷盟主令牌被发现，扭打中杀了盟主并伪装自杀。独孤寒的灭门之仇是真的，但他还没来得及动手；镖箱的封条和贪念纸条才是关键。'}];
+VARIANTS.zhibo=[
+{murderer:3,truth:'凶手是助理小周。阿Ken长期压榨助理、克扣工资，还威胁要封杀他。小周在他的水杯里下了安眠药过量致死，又删了后台监控。'},
+{murderer:0,script:'阿Ken要跳槽单干，还发现你挪用商务款，要报警。你在直播前去茶水间，在他的水杯里下了安眠药，又用小周的账号删了监控嫁祸他。你摔门吵架是故意演给人看的，制造不在场证明。现在你要把嫌疑全推给小周。',
+ secret:'你是凶手。你为挪用款项杀了阿Ken。',
+ truth:'凶手是经纪人莉姐。阿Ken发现她挪用商务款要报警，她在水杯里下安眠药，并用小周的账号删监控嫁祸。小周被压榨是真的，但下药的是莉姐；商务款流水和吵架的表演才是关键。'}];
+// ============ 工具 ============
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function uid(n){var s='';var chars='abcdefghijklmnopqrstuvwxyz0123456789';for(var i=0;i<(n||16);i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function roomCodeGen(){var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';var s='';for(var i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+
+// ============ 联机层（沿用旧版：公共 MQTT 中继，房主手机为权威主机） ============
+var BROKERS=[
+{name:'EMQX国内节点',url:'wss://broker-cn.emqx.io:8084/mqtt'},
+{name:'EMQX国际节点',url:'wss://broker.emqx.io:8084/mqtt'},
+{name:'HiveMQ',url:'wss://broker.hivemq.com:8884/mqtt'}
+];
+var S={role:null,room:null,myId:null,secret:null,name:null,brokerIdx:0,mqtt:null,pub:null,priv:null,established:false};
+var H=null;
+function prefix(){return 'yemu-theatre-v1/'+S.room}
+function topicC2H(){return prefix()+'/c2h'}
+function topicAll(){return prefix()+'/all'}
+function topicPriv(secret){return prefix()+'/p/'+secret}
+function saveSession(){try{localStorage.setItem('yemu-session',JSON.stringify({role:S.role,room:S.room,myId:S.myId,secret:S.secret,name:S.name,brokerIdx:S.brokerIdx}))}catch(e){}}
+function loadSession(){try{return JSON.parse(localStorage.getItem('yemu-session')||'null')}catch(e){return null}}
+function saveHost(){if(H)try{localStorage.setItem('yemu-host',JSON.stringify(H))}catch(e){}}
+function loadHost(){try{return JSON.parse(localStorage.getItem('yemu-host')||'null')}catch(e){return null}}
+function connectBroker(idx){
+var m=new MqttMini(BROKERS[idx].url,'yemu-'+uid(10));
+return m.connect().then(function(){return m});
+}
+function hostConnect(order){
+order=order||[0,1,2];
+if(!order.length)return Promise.reject(new Error('所有中继都连不上，请检查网络后重试'));
+var idx=order[0];
+return connectBroker(idx).then(function(m){
+S.mqtt=m;S.brokerIdx=idx;
+m.subscribe(topicC2H());
+m.onMessage=function(topic,msg){
+if(topic!==topicC2H())return;
+try{handleClientMsg(JSON.parse(msg))}catch(e){}
+};
+m.onConnect=function(){m.subscribe(topicC2H());broadcast();setConnState('已连接 · '+BROKERS[idx].name)};
+m.onClose=function(){setConnState('连接中断，正在重连…')};
+setConnState('已连接 · '+BROKERS[idx].name);
+}).catch(function(){return hostConnect(order.slice(1))});
+}
+function guestConnect(order,onFail){
+order=order||[0,1,2];
+if(!order.length){onFail('找不到这个房间：房间码不对，或房主不在线');return}
+var idx=order[0];
+setConnState('正在连接中继…');
+connectBroker(idx).then(function(m){
+S.mqtt=m;S.brokerIdx=idx;S.established=false;
+m.subscribe(topicAll());m.subscribe(topicPriv(S.secret));
+var done=false;
+var timer=setTimeout(function(){
+if(done)return;done=true;m.disconnect();
+guestConnect(order.slice(1),onFail);
+},7000);
+m.onMessage=function(topic,msg){
+var data;try{data=JSON.parse(msg)}catch(e){return}
+if(data.t==='error'&&!S.established){clearTimeout(timer);done=true;m.disconnect();onFail(data.msg);return}
+if(data.t==='state'){
+if(!S.established){S.established=true;clearTimeout(timer);done=true;saveSession();showGame();setConnState('已连接 · '+BROKERS[idx].name)}
+if(data.pub){S.pub=data.pub;S.lastStateAt=Date.now()}
+if(data.priv)S.priv=data.priv;
+render();
+}
+};
+m.onConnect=function(){
+m.subscribe(topicAll());m.subscribe(topicPriv(S.secret));
+if(S.established){sendToHost({t:'join'});setConnState('已重连')}
+};
+m.onClose=function(){if(S.established)setConnState('连接中断，正在重连…')};
+sendToHost({t:'join'});
+}).catch(function(){guestConnect(order.slice(1),onFail)});
+}
+function sendToHost(msg){
+msg.id=S.myId;msg.secret=S.secret;msg.name=S.name;
+if(S.role==='host'){handleClientMsg(msg);return}
+if(S.mqtt&&S.mqtt.connected)S.mqtt.publish(topicC2H(),JSON.stringify(msg));
+}
+setInterval(function(){if(S.role==='guest'&&S.established)sendToHost({t:'ping'})},10000);
+
+// ============ 主机引擎：剧本杀 ============
+function script(){return SCRIPTS[H.scriptIdx]}
+function variant(){var vs=VARIANTS[script().id];return vs?vs[H.variantIdx||0]:{murderer:script().murderer,truth:script().truth}}
+function murdererIdx(){return variant().murderer}
+function newPlayer(id,name,secret,bot){
+return {id:id,name:name,secret:secret,bot:!!bot,charIdx:-1,clues:[],sharedCount:0,
+connected:true,lastSeen:Date.now(),notices:[]};
+}
+function newHostState(room,host){
+return {room:room,hostId:host.id,phase:'lobby',scriptIdx:0,variantIdx:0,players:[host],
+ready:{},searched:{},votes:{},evidence:[],cluePools:null,log:['🎭 房间已创建，等待演员上场（6 人开演）。'],
+chat:[],results:null,botTalked:{}};
+}
+function logLine(s){H.log.push(s);if(H.log.length>90)H.log=H.log.slice(-90)}
+function notice(p,s){p.notices.push(s);if(p.notices.length>6)p.notices=p.notices.slice(-6)}
+function playerById(id){for(var i=0;i<H.players.length;i++)if(H.players[i].id===id)return H.players[i];return null}
+function charOf(p){return p.charIdx>=0?script().chars[p.charIdx]:null}
+function publicState(){
+var sc=script();
+return {room:H.room,phase:H.phase,hostId:H.hostId,scriptIdx:H.scriptIdx,
+scriptId:sc.id,scriptTitle:sc.title,scriptTag:sc.tag,scriptEmoji:sc.emoji,setting:sc.setting,victim:sc.victim,
+intro:H.phase==='lobby'?null:sc.intro,
+locations:sc.locations.map(function(l,i){return{name:l.name,emoji:l.emoji,visits:(H.locVisits||[])[i]||0,remaining:H.cluePools?H.cluePools[i].length:6}}),
+evidence:H.evidence,results:H.results,
+readyCount:Object.keys(H.ready).length,
+searchedCount:Object.keys(H.searched).length,
+votedCount:Object.keys(H.votes).length,
+players:H.players.map(function(p){var c=charOf(p);return{id:p.id,name:p.name,bot:p.bot,
+charIdx:p.charIdx,charName:c?c.name:null,charRole:c?c.role:null,charEmoji:c?c.emoji:null,
+charPublic:c?c.public:null,
+connected:p.bot||p.id===H.hostId||(Date.now()-p.lastSeen<35000),
+ready:!!H.ready[p.id],searched:!!H.searched[p.id],voted:!!H.votes[p.id]}}),
+log:H.log.slice(-40),chat:H.chat.slice(-60),spectators:(H.spectators||[]).map(function(x){return x.name}),commitment:H.commitment||null};
+}
+function privateState(p){
+var c=charOf(p);
+var v=variant();
+var isMurderer=c&&p.charIdx===v.murderer;
+return {charIdx:p.charIdx,
+myScript:c?(isMurderer&&v.script?v.script:c.script):null,
+mySecret:c?(isMurderer&&v.secret?v.secret:c.secret):null,
+myTask:c?(isMurderer?'秘密任务：逃脱指认——不要成为得票最高的人。':c.task.desc):null,
+myClues:p.clues,ready:!!H.ready[p.id],searched:!!H.searched[p.id],
+myVote:H.votes[p.id]||null,notices:p.notices.slice(-5)};
+}
+function broadcast(){
+if(S.role!=='host'||!H)return;
+saveHost();
+var pub=publicState();
+S.pub=pub;
+var me=playerById(S.myId);
+S.priv=me?privateState(me):null;
+if(S.mqtt&&S.mqtt.connected){
+S.mqtt.publish(topicAll(),JSON.stringify({t:'state',pub:pub}));
+H.players.forEach(function(p){
+if(p.bot||p.id===S.myId)return;
+S.mqtt.publish(topicPriv(p.secret),JSON.stringify({t:'state',priv:privateState(p)}));
+});
+}
+render();
+}
+function handleClientMsg(msg){
+if(!H||!msg||!msg.id)return;
+var p=playerById(msg.id);
+if(msg.t==='join'){
+if(!p){
+if(H.phase!=='lobby'){
+if(!H.spectators)H.spectators=[];
+if(!H.spectators.some(function(x){return x.id===msg.id})){
+H.spectators.push({id:msg.id,name:(msg.name||'观众').slice(0,10),secret:msg.secret});
+logLine('👁️ '+(msg.name||'观众')+' 进来观战了。');
+}
+broadcast();return;
+}
+if(H.players.length>=6){sendError(msg,'房间已满（6 人）');return}
+p=newPlayer(msg.id,(msg.name||'玩家').slice(0,10),msg.secret,false);
+H.players.push(p);
+logLine('🎭 '+p.name+' 上场了（'+H.players.length+'/6）。');
+}else{
+if(p.secret!==msg.secret){sendError(msg,'身份验证失败，无法冒充其他玩家');return}
+p.lastSeen=Date.now();p.connected=true;if(msg.name)p.name=msg.name.slice(0,10);
+logLine('🔄 '+p.name+' 重新连接，剧本与线索已恢复。');
+}
+broadcast();return;
+}
+if(!p){
+var spec=(H.spectators||[]).filter(function(x){return x.id===msg.id&&x.secret===msg.secret})[0];
+if(spec&&msg.t==='chat'){
+var stext=String(msg.text||'').slice(0,200).trim();
+if(stext){H.chat.push({name:'👁️'+spec.name,char:'观众',text:stext});broadcast()}
+}
+return;
+}
+if(p.secret!==msg.secret)return;
+p.lastSeen=Date.now();
+if(msg.t==='ping'){return}
+if(msg.t==='chat'){
+var nowMs=Date.now();
+if(p.lastChatAt&&nowMs-p.lastChatAt<1200)return;
+p.lastChatAt=nowMs;
+var text=String(msg.text||'').slice(0,200).trim();
+if(text){H.chat.push({name:p.name,char:charOf(p)?charOf(p).name:'',text:text});botRespondToChat(p,text);broadcast()}
+return;
+}
+if(msg.t==='ready'){
+if(H.phase!=='read'&&H.phase!=='discuss1'&&H.phase!=='discuss2')return;
+H.ready[p.id]=true;broadcast();maybeAdvanceReady();return;
+}
+if(msg.t==='search'){
+if((H.phase!=='search1'&&H.phase!=='search2')||H.searched[p.id])return;
+doSearch(p,msg.locations||[]);
+broadcast();maybeAdvanceSearch();return;
+}
+if(msg.t==='share'){
+if(H.phase!=='search1'&&H.phase!=='discuss1'&&H.phase!=='search2'&&H.phase!=='discuss2')return;
+var clue=p.clues[msg.clueIdx];
+if(clue&&!clue.shared){
+clue.shared=true;p.sharedCount++;
+H.evidence.push({title:clue.title,text:clue.text,from:p.name,fromChar:charOf(p)?charOf(p).name:''});
+logLine('📌 '+p.name+' 公开了线索「'+clue.title+'」。');
+}
+broadcast();return;
+}
+if(msg.t==='vote'){
+if(H.phase!=='vote')return;
+if(H.votes[p.id])return; // 已投票锁定，不能改票
+var target=playerById(msg.choice);
+if(!target||target.id===p.id||target.charIdx<0)return;
+H.votes[p.id]=msg.choice;
+logLine('🗳️ '+(charOf(p)?charOf(p).name:p.name)+' 已投票（锁定）。');
+broadcast();maybeResolveVote();return;
+}
+}
+function sendError(msg,text){
+if(S.mqtt&&S.mqtt.connected)S.mqtt.publish(topicPriv(msg.secret),JSON.stringify({t:'error',msg:text}));
+}
+function commitHash(str){
+var h1=5381,h2=52711;
+for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0}
+return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);
+}
+function clueRelevance(clue){
+var sc=script();var v=0;
+sc.chars.forEach(function(c,i){
+if(clue.text.indexOf(c.name)>=0)v+=2;
+else if(c.role.length>=2&&clue.text.indexOf(c.role)>=0)v+=1;
+if(i===murdererIdx()&&clue.text.indexOf(c.name)>=0)v+=2;
+});
+return v;
+}
+function doSearch(p,locIdxs){
+var sc=script();
+if(!H.locVisits)H.locVisits=[0,0,0,0,0,0];
+var picks=locIdxs.slice(0,2).filter(function(li){return li>=0&&li<sc.locations.length});
+var deep=picks.length===2&&picks[0]===picks[1];
+picks.forEach(function(li,idx){
+H.locVisits[li]++;
+var pool=H.cluePools[li];
+if(pool.length){
+var clue;
+if(deep&&idx===1){
+// 深挖：拿到该地点最有指向性的深层线索
+var bestI=0,bestV=-1;
+pool.forEach(function(c,i){var v=clueRelevance(c);if(v>bestV){bestV=v;bestI=i}});
+clue=pool.splice(bestI,1)[0];
+}else{
+clue=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+}
+var tier=clueRelevance(clue)>=2?'人物线索':'场景线索';
+p.clues.push({title:clue.title,text:clue.text,loc:sc.locations[li].name,shared:false,tier:tier,deep:!!(deep&&idx===1)});
+notice(p,'🔍 在'+sc.locations[li].name+(deep&&idx===1?'深挖':'')+'找到'+tier+'「'+clue.title+'」');
+}else{
+p.clues.push({title:'一无所获',text:'你在'+sc.locations[li].name+'翻了个遍，什么有用的都没找到。',loc:sc.locations[li].name,shared:false,tier:'场景线索'});
+notice(p,'🔍 '+sc.locations[li].name+'已经被搜空了');
+}
+});
+H.searched[p.id]=true;
+logLine('🔍 '+(charOf(p)?charOf(p).name:p.name)+' 完成了搜证'+(deep?'（深挖一处）':'')+'。');
+}
+function botSearchChoice(bot){
+if(!H.locVisits)H.locVisits=[0,0,0,0,0,0];
+var idx=[0,1,2,3,4,5].sort(function(a,b){
+return (H.locVisits[a]+Math.random()*1.2)-(H.locVisits[b]+Math.random()*1.2);
+});
+// 第二轮有概率深挖嫌疑相关地点：选访问最少的地点深挖
+if(H.phase==='search2'&&Math.random()<0.35)return [idx[0],idx[0]];
+return [idx[0],idx[1]];
+}
+var DM_LINES={
+read:'🎙️ 主持人：请各位仔细阅读自己的剧本，记住你的秘密——它可能就是你的命。',
+search1:'🎙️ 主持人：第一轮搜证开始。线索可以公开，也可以私藏，但藏线索的人往往最可疑。',
+discuss1:'🎙️ 主持人：第一轮讨论。建议开微信语音聊，文字盘逻辑，语音抓表情。',
+search2:'🎙️ 主持人：第二轮搜证。想清楚你还缺哪一块证据，别浪费机会。',
+discuss2:'🎙️ 主持人：最后讨论。凶手就在你们中间，他的每句话都可能是谎言。',
+vote:'🎙️ 主持人：投票指认。指对凶手，好人阵营获胜；指错，凶手逃脱。',
+ended:'🎙️ 主持人：真相揭晓，感谢各位的表演。'};
+function setPhase(phase){
+H.phase=phase;H.ready={};
+if(DM_LINES[phase])logLine(DM_LINES[phase]);
+if(phase==='search1'||phase==='search2')H.searched={};
+if(phase==='vote')H.votes={};
+broadcast();scheduleBots();
+}
+function maybeAdvanceReady(){
+if(H.phase!=='read'&&H.phase!=='discuss1'&&H.phase!=='discuss2')return;
+if(Object.keys(H.ready).length<H.players.length)return;
+if(H.phase==='read'){logLine('🔍 第一轮搜证开始，每人选 2 个地点。');setPhase('search1')}
+else if(H.phase==='discuss1'){logLine('🔍 第二轮搜证开始，每人再选 2 个地点。');setPhase('search2')}
+else if(H.phase==='discuss2'){logLine('🗳️ 投票指认凶手！');setPhase('vote')}
+}
+function maybeAdvanceSearch(){
+if(H.phase!=='search1'&&H.phase!=='search2')return;
+if(Object.keys(H.searched).length<H.players.length)return;
+if(H.phase==='search1'){logLine('💬 第一轮讨论：分享线索，互相试探。');setPhase('discuss1')}
+else{logLine('💬 第二轮讨论：最后盘一遍证据，准备投票。');setPhase('discuss2')}
+}
+function maybeResolveVote(){
+if(H.phase!=='vote')return;
+if(Object.keys(H.votes).length<H.players.length)return;
+resolveVote();
+}
+function taskDone(p){
+var c=charOf(p);if(!c)return false;
+var t=p.charIdx===murdererIdx()?{type:'escape'}:c.task;
+var votesForMe=0,topVotes=0,tally={};
+H.players.forEach(function(q){var v=H.votes[q.id];if(v){tally[v]=(tally[v]||0)+1}});
+Object.keys(tally).forEach(function(k){if(tally[k]>topVotes)topVotes=tally[k]});
+votesForMe=tally[p.id]||0;
+if(t.type==='escape')return votesForMe<topVotes||topVotes===0;
+if(t.type==='hide')return votesForMe===0;
+if(t.type==='share')return p.sharedCount>=2;
+if(t.type==='find')return p.clues.some(function(cl){return cl.title.indexOf(t.key)>=0||cl.text.indexOf(t.key)>=0});
+if(t.type==='accuse'){
+var target=H.players.filter(function(q){return q.charIdx===t.target})[0];
+return target&&H.votes[p.id]===target.id;
+}
+return false;
+}
+function resolveVote(){
+var sc=script();
+var murderer=H.players.filter(function(p){return p.charIdx===murdererIdx()})[0];
+var tally={};
+H.players.forEach(function(p){var v=H.votes[p.id];if(v)tally[v]=(tally[v]||0)+1});
+var topVotes=0;Object.keys(tally).forEach(function(k){if(tally[k]>topVotes)topVotes=tally[k]});
+var caught=murderer&&(tally[murderer.id]||0)>=topVotes&&topVotes>0;
+var rows=H.players.map(function(p){
+var c=charOf(p);var score=0;var notes=[];
+var isMurderer=p.charIdx===murdererIdx();
+if(isMurderer){
+if(!caught){score+=5;notes.push('成功逃脱指认 +5')}else notes.push('被指认出来了');
+}else{
+if(murderer&&H.votes[p.id]===murderer.id){score+=3;notes.push('指对凶手 +3')}else notes.push('投错了人');
+}
+if(taskDone(p)){score+=2;notes.push('秘密任务完成 +2')}
+var sharePts=Math.min(2,p.sharedCount);
+if(sharePts){score+=sharePts;notes.push('公开线索 +'+sharePts)}
+return {name:p.name,charName:c.name,charRole:c.role,charEmoji:c.emoji,
+isMurderer:isMurderer,secret:(isMurderer&&variant().secret?variant().secret:c.secret),task:(isMurderer?'逃脱指认':c.task.desc),score:score,notes:notes.join('；'),
+votes:tally[p.id]||0};
+}).sort(function(a,b){return b.score-a.score});
+H.results={truth:variant().truth,caught:caught,commitment:H.commitment||null,commitSalt:H.commitSalt||null,commitVerified:H.commitment===commitHash(sc.id+'|'+H.variantIdx+'|'+murdererIdx()+'|'+H.room+'|'+H.commitSalt),
+murdererName:murderer?murderer.name:'',murdererChar:sc.chars[murdererIdx()].name,rows:rows};
+logLine(caught?'🎉 凶手被指认出来了！':'😈 凶手逃脱了指认……');
+setPhase('ended');
+}
+function hostStart(){
+if(S.role!=='host'||!H||H.phase!=='lobby')return;
+if(H.players.length<6){alert('需要满 6 人才能开演，人数不够先添加机器人补位。');return}
+var sc=script();
+var vs=VARIANTS[sc.id];
+H.variantIdx=vs?Math.floor(Math.random()*vs.length):0;
+H.commitSalt=uid(12);
+H.commitment=commitHash(sc.id+'|'+H.variantIdx+'|'+murdererIdx()+'|'+H.room+'|'+H.commitSalt);
+var order=shuffle([0,1,2,3,4,5]);
+H.players.forEach(function(p,i){p.charIdx=order[i];p.clues=[];p.sharedCount=0;p.notices=[]});
+H.cluePools=sc.locations.map(function(l){return shuffle(l.clues.concat(l.clues))});
+H.locVisits=[0,0,0,0,0,0];
+H.evidence=[];H.results=null;H.chat=[];H.botTalked={};
+logLine('🎭 《'+sc.title+'》开演！'+sc.victim);
+setPhase('read');
+}
+function hostAddBot(){
+if(S.role!=='host'||!H||H.phase!=='lobby'||H.players.length>=6)return;
+var names=['机器人·阿青','机器人·小白','机器人·老陈','机器人·阿May','机器人·大刘'];
+var used=H.players.map(function(p){return p.name});
+var name=names.filter(function(n){return used.indexOf(n)<0})[0]||('机器人'+H.players.length);
+var bot=newPlayer('bot-'+uid(8),name,'bot-secret-'+uid(8),true);
+H.players.push(bot);
+logLine('🤖 '+name+' 上场补位（'+H.players.length+'/6）。');
+broadcast();
+}
+function hostRemoveBot(){
+if(S.role!=='host'||!H||H.phase!=='lobby')return;
+for(var i=H.players.length-1;i>=0;i--)if(H.players[i].bot){logLine('🤖 '+H.players[i].name+' 下场了。');H.players.splice(i,1);break}
+broadcast();
+}
+function hostSetScript(idx){
+if(S.role!=='host'||!H||H.phase!=='lobby')return;
+H.scriptIdx=idx;broadcast();
+}
+function hostForceAdvance(){
+if(S.role!=='host'||!H)return;
+if(H.phase==='read'||H.phase==='discuss1'||H.phase==='discuss2'){
+H.players.forEach(function(p){H.ready[p.id]=true});maybeAdvanceReady();
+}else if(H.phase==='search1'||H.phase==='search2'){
+H.players.forEach(function(p){if(!H.searched[p.id])doSearch(p,botSearchChoice(p))});
+broadcast();maybeAdvanceSearch();
+}else if(H.phase==='vote'){
+H.players.forEach(function(p){if(!H.votes[p.id])H.votes[p.id]=botVoteChoice(p)});
+broadcast();maybeResolveVote();
+}
+}
+function hostRestart(){
+if(S.role!=='host'||!H)return;
+H.phase='lobby';H.ready={};H.searched={};H.votes={};H.evidence=[];H.results=null;H.chat=[];
+H.players.forEach(function(p){p.charIdx=-1;p.clues=[];p.sharedCount=0});
+logLine('🎭 回到大厅，可以换剧本再来一局。');
+broadcast();
+}
+setInterval(function(){
+if(S.role!=='host'||!H||!S.mqtt||!S.mqtt.connected)return;
+S.mqtt.publish(topicAll(),JSON.stringify({t:'state',pub:publicState()}));
+},8000);
+
+// ============ 机器人：规则推理 + 交流 ============
+// 嫌疑分：证据板线索文本提到某角色名/身份越多，嫌疑越高；机器人结合自己私藏线索判断
+function suspicionScores(forBot){
+var sc=script();var scores={};
+H.players.forEach(function(p){scores[p.id]=0});
+var clues=H.evidence.slice();
+if(forBot)forBot.clues.forEach(function(c){if(!c.shared)clues.push(c)});
+clues.forEach(function(clue){
+H.players.forEach(function(p){
+var c=charOf(p);if(!c)return;
+if(clue.text.indexOf(c.name)>=0||clue.title.indexOf(c.name)>=0)scores[p.id]+=2;
+else if(c.role.length>=2&&clue.text.indexOf(c.role)>=0)scores[p.id]+=1;
+});
+});
+// 行为信号：被真人指控、讨论中沉默、主动公开线索
+if(H.botMemory){
+H.botMemory.accusations.forEach(function(a){if(scores[a.to]!==undefined)scores[a.to]+=0.6});
+}
+var spoke={};H.chat.forEach(function(m){spoke[m.name]=true});
+H.players.forEach(function(p){
+if(!p.bot&&!spoke[p.name]&&(H.phase==='discuss2'||H.phase==='vote'))scores[p.id]+=0.8;
+if(p.sharedCount>=2)scores[p.id]-=0.5;
+});
+return scores;
+}
+function botSuspect(bot){
+var scores=suspicionScores(bot);
+var best=null,bestScore=-1;
+H.players.forEach(function(p){
+if(p.id===bot.id)return;
+var s=scores[p.id]+Math.random()*1.5;
+if(bot.charIdx===murdererIdx()&&p.charIdx===murdererIdx())s=-99;
+if(s>bestScore){bestScore=s;best=p}
+});
+return best;
+}
+function botVoteChoice(bot){
+var suspect=botSuspect(bot);
+return suspect?suspect.id:pick(H.players.filter(function(p){return p.id!==bot.id})).id;
+}
+function botSay(bot,text){
+H.chat.push({name:bot.name,char:charOf(bot)?charOf(bot).name:'',text:text});
+}
+function fillTalk(tpl,bot,target,clueTitle){
+var c=charOf(bot);
+return tpl.replace('{me}',c?c.name:bot.name).replace('{role}',c?c.role:'')
+.replace('{target}',target&&charOf(target)?charOf(target).name:'某人')
+.replace('{clue}',clueTitle||'');
+}
+var BOT_PERSONA=[
+{tag:'冷静派',pre:['我冷静盘一下。','按证据说话。','先不急着下结论。']},
+{tag:'话痨派',pre:['哎我跟你们说，','我越想越不对劲，','等等等等，']},
+{tag:'毒舌派',pre:['呵，','有些人装得挺像。','别演了，']},
+{tag:'老好人',pre:['大家别伤和气，','我抛砖引玉一下，','咱们慢慢盘，']}];
+function botPersona(bot){
+var n=0;for(var i=0;i<bot.id.length;i++)n+=bot.id.charCodeAt(i);
+return BOT_PERSONA[n%BOT_PERSONA.length];
+}
+function citedCluesFor(player){
+var c=charOf(player);if(!c)return[];
+return H.evidence.filter(function(e){
+return e.text.indexOf(c.name)>=0||e.title.indexOf(c.name)>=0||(c.role.length>=2&&e.text.indexOf(c.role)>=0);
+});
+}
+function botAnalysis(bot){
+var scores=suspicionScores(bot);
+var ranked=H.players.filter(function(p){return p.id!==bot.id})
+.sort(function(a,b){return scores[b.id]-scores[a.id]});
+var top=ranked[0];if(!top)return null;
+var topChar=charOf(top);
+var second=ranked[1];
+var cited=citedCluesFor(top).map(function(e){return '「'+e.title+'」'});
+var pre=pick(botPersona(bot).pre);
+var isMurdererBot=bot.charIdx===murdererIdx();
+if(cited.length>=2){
+return pre+cited.slice(0,2).join('和')+'都指向'+topChar.name+'，两条线索互相印证，这不是巧合。'+
+(second&&scores[second.id]>0?'当然'+charOf(second).name+'也不是完全没嫌疑，但证据量差一截。':'')+
+topChar.name+'，你解释一下这两条？';
+}
+if(cited.length===1){
+return pre+'目前最硬的证据是'+cited[0]+'，指向'+topChar.name+'。一条线索还定不了罪，'+
+'但谁能再补一条和它对上的，基本就锁了。'+topChar.name+'，你先说说你昨晚在哪。';
+}
+if(H.evidence.length>=3){
+var silent=H.players.filter(function(p){return !p.bot&&p.sharedCount===0&&p.id!==bot.id});
+return pre+'证据板上'+H.evidence.length+'条线索，我看下来'+topChar.name+'嫌疑最大，但还缺定死的证据。'+
+(silent.length?'另外，'+charOf(silent[0]).name+'到现在一条线索都没公开，藏线索的人本身就可疑。':'谁还有没公开的线索？');
+}
+return pre+'现在公开的证据还太少，我暂时最怀疑'+topChar.name+'。大家把搜到的线索公开出来我才能盘准——'+
+(isMurdererBot?'尤其是那几位一直不说话的。':'藏着线索的人，本身就可疑。');
+}
+function botQuestion(bot){
+var suspect=botSuspect(bot);if(!suspect)return null;
+var sc=charOf(suspect);
+var qs=[
+sc.name+'，我直接问了：昨晚案发的时候你在哪？谁能证明？',
+sc.name+'，你搜到的线索为什么不公开？是没搜到，还是不敢公开？',
+sc.name+'，你和死者之间到底有什么过节？别说没有，证据板上都写着呢。',
+sc.name+'，你刚才一直没表态，你到底怀疑谁？说个名字出来。'];
+return pick(qs);
+}
+function botAgreeDisagree(bot){
+var last=null;
+for(var i=H.chat.length-1;i>=0;i--){if(H.chat[i].name!==bot.name){last=H.chat[i];break}}
+if(!last)return null;
+var scores=suspicionScores(bot);
+var ranked=H.players.filter(function(p){return p.id!==bot.id}).sort(function(a,b){return scores[b.id]-scores[a.id]});
+var top=ranked[0];
+var mentionedTop=top&&last.text.indexOf(charOf(top).name)>=0;
+if(mentionedTop)return pick([
+'我同意刚才的判断，'+charOf(top).name+'确实解释不清。',
+'对，'+charOf(top).name+'这条线值得深挖，我的证据也指向他。']);
+return pick([
+'刚才那位说得有道理，但我手里的证据更指向'+charOf(top).name+'。',
+'我先保留意见。比起猜测，我更信证据板——'+charOf(top).name+'的嫌疑还没洗清。']);
+}
+function scheduleBots(){
+if(S.role!=='host'||!H)return;
+var bots=H.players.filter(function(p){return p.bot});
+if(!bots.length)return;
+var phase=H.phase;
+bots.forEach(function(bot,i){
+setTimeout(function(){
+if(!H||H.phase!==phase)return;
+botAct(bot,phase);
+},900+i*1400+Math.random()*900);
+});
+if(phase==='discuss1'||phase==='discuss2'){
+bots.forEach(function(bot,i){
+setTimeout(function(){if(H&&H.phase===phase)botDiscuss(bot,phase)},2600+i*2600+Math.random()*1500);
+setTimeout(function(){if(H&&H.phase===phase)botDiscuss(bot,phase)},7000+i*3200+Math.random()*2000);
+});
+}
+}
+function botAct(bot,phase){
+if(phase==='read'){
+if(!H.botTalked[bot.id+'-open']){
+H.botTalked[bot.id+'-open']=true;
+botSay(bot,fillTalk(pick(BOT_TALK.open),bot));
+}
+H.ready[bot.id]=true;broadcast();maybeAdvanceReady();
+}else if(phase==='search1'||phase==='search2'){
+if(!H.searched[bot.id]){
+doSearch(bot,botSearchChoice(bot));
+broadcast();maybeAdvanceSearch();
+}
+}else if(phase==='discuss1'||phase==='discuss2'){
+botShare(bot);
+H.ready[bot.id]=true;broadcast();maybeAdvanceReady();
+}else if(phase==='vote'){
+if(!H.votes[bot.id]){
+var choice=botVoteChoice(bot);
+H.votes[bot.id]=choice;
+var target=playerById(choice);
+var cited=citedCluesFor(target).map(function(e){return '「'+e.title+'」'});
+botSay(bot,fillTalk(pick(BOT_TALK.vote),bot,target)+
+(cited.length?'依据是'+cited.slice(0,2).join('和')+'。':'他的行为和说法对不上。'));
+broadcast();maybeResolveVote();
+}
+}
+}
+function botShare(bot){
+var unshared=bot.clues.filter(function(c){return !c.shared&&c.title!=='一无所获'});
+if(!unshared.length)return;
+var myChar=charOf(bot);
+var suspect=botSuspect(bot);
+var suspectChar=suspect?charOf(suspect):null;
+function clueScore(c){
+var v=Math.random();
+if(suspectChar&&(c.text.indexOf(suspectChar.name)>=0))v+=3;
+if(myChar&&c.text.indexOf(myChar.name)>=0)v-=4;
+return v;
+}
+unshared.sort(function(a,b){return clueScore(b)-clueScore(a)});
+var clue=unshared[0];
+if(bot.charIdx===murdererIdx()&&myChar&&clue.text.indexOf(myChar.name)>=0&&unshared.length>1)clue=unshared[1];
+clue.shared=true;bot.sharedCount++;
+H.evidence.push({title:clue.title,text:clue.text,from:bot.name,fromChar:myChar?myChar.name:''});
+logLine('📌 '+bot.name+' 公开了线索「'+clue.title+'」。');
+var pointed=suspectChar&&clue.text.indexOf(suspectChar.name)>=0;
+botSay(bot,fillTalk(pick(BOT_TALK.share),bot,null,clue.title)+
+(pointed?'你们看，这条直接写着'+suspectChar.name+'。':''));
+}
+function botDiscuss(bot,phase){
+var key=bot.id+'-'+phase+'-n';
+var n=H.botTalked[key]||0;H.botTalked[key]=n+1;
+var suspect=botSuspect(bot);
+var accusedMe=H.botMemory&&H.botMemory.accusations.some(function(a){return a.to===bot.id});
+var text=null;
+if(n===0)text=botAnalysis(bot);
+else if(n===1&&accusedMe)text=pick(BOT_TALK.defend).replace('{me}',charOf(bot).name)+' '+(botAnalysis(bot)||'');
+else if(n===1)text=botQuestion(bot);
+else if(n===2)text=botAgreeDisagree(bot);
+else{
+var roll=Math.random();
+if(roll<0.4)text=botAnalysis(bot);
+else if(roll<0.65&&suspect){
+var pool=bot.charIdx===murdererIdx()?BOT_TALK.deflect:BOT_TALK.suspect;
+text=fillTalk(pick(pool),bot,suspect);
+}else if(roll<0.85)text=botQuestion(bot);
+else text=fillTalk(pick(BOT_TALK.generic),bot);
+}
+if(text)botSay(bot,text);
+broadcast();
+}
+var lastBotReply=0;
+function botMemoryInit(){
+if(!H.botMemory)H.botMemory={accusations:[]};
+return H.botMemory;
+}
+function recordAccusation(fromPlayer,text){
+if(!/怀疑|投|凶手|就是他|就是她/.test(text))return;
+H.players.forEach(function(p){
+var c=charOf(p);if(!c||p.id===fromPlayer.id)return;
+if(text.indexOf(c.name)>=0)botMemoryInit().accusations.push({from:fromPlayer.id,to:p.id});
+});
+}
+function botRespondToChat(fromPlayer,text){
+if(H.phase==='lobby'||H.phase==='ended')return;
+recordAccusation(fromPlayer,text);
+var now=Date.now();
+if(now-lastBotReply<3500)return;
+var bots=H.players.filter(function(p){return p.bot});
+if(!bots.length)return;
+var mentioned=null;
+bots.forEach(function(bot){
+var c=charOf(bot);
+if(c&&(text.indexOf(c.name)>=0||text.indexOf(bot.name)>=0))mentioned=bot;
+});
+var asks=/怀疑|凶手|谁干的|你觉得|分析|线索|证据|在哪|搜到|是不是你|为什么/.test(text);
+var bot=mentioned||(asks?pick(bots):null);
+if(!bot)return;
+lastBotReply=now;
+setTimeout(function(){
+if(!H)return;
+var c=charOf(bot);
+var reply=null;
+if(/昨晚|在哪|行踪|干什么/.test(text)&&mentioned){
+var alibis=[
+'我昨晚的行踪经得起查，搜证的时候你们也看见了。倒是你，问我之前先说说你在哪？',
+'我该在的地方都在，不该去的地方一步没去。'+(botAnalysis(bot)||''),
+'问得好，但我的时间线没问题。有问题的是证据板上被点名的那位。'];
+reply=pick(alibis);
+}else if(/搜到|线索|证据/.test(text)&&mentioned){
+var unshared=bot.clues.filter(function(x){return !x.shared&&x.title!=='一无所获'});
+if(unshared.length&&bot.charIdx!==murdererIdx()){
+reply='我搜到了「'+unshared[0].title+'」，等讨论时我公开出来，你们自己判断。';
+}else if(unshared.length){
+reply='我搜到的线索没什么指向性，就不浪费大家时间了。倒是证据板上那几条，你们仔细看了吗？';
+}else{
+reply='我搜到的都已经公开在证据板上了。'+(botAnalysis(bot)||'');
+}
+}else if(mentioned&&/是不是你|你干的|凶手是你/.test(text)){
+reply=fillTalk(pick(BOT_TALK.defend),bot)+' '+(botAnalysis(bot)||'');
+}else if(/为什么.*怀疑|凭什么/.test(text)){
+reply=botAnalysis(bot)||fillTalk(pick(BOT_TALK.generic),bot);
+}else if(mentioned){
+reply=pick(['你点我名？那我直说了。','问我？行，我把我的判断说清楚。'])+' '+(botAnalysis(bot)||'');
+}else{
+reply=botAnalysis(bot)||fillTalk(pick(BOT_TALK.generic),bot);
+}
+if(reply)botSay(bot,reply);
+broadcast();
+},900+Math.random()*900);
+}
+// ============ 界面 ============
+var selLocations=[],selVote=null,lastPhaseKey='',scriptOpen=false,curTab='evidence';
+var soundOn=true,audioCtx=null;
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function tone(freq,dur,type,vol,delay){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0);
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sndClick(){tone(660,0.07,'triangle',0.035)}
+function sndBell(){tone(880,0.5,'sine',0.05);tone(1318,0.4,'sine',0.03,0.02)}
+function sndHorn(){tone(98,1.1,'sawtooth',0.05);tone(147,1.1,'sawtooth',0.035,0.05);tone(98,0.9,'sawtooth',0.045,0.55)}
+function showSplash(icon,title,sub){
+  var el=$('splash');if(!el)return;
+  $('splash-ic').textContent=icon;$('splash-title').textContent=title;$('splash-sub').textContent=sub||'';
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+}
+function showGame(){$('home').classList.add('hidden');$('game').classList.remove('hidden')}
+function setConnState(s){var el=$('conn-state');if(el)el.textContent=s}
+function switchTab(tab){
+  curTab=tab;
+  ['evidence','cast','chat'].forEach(function(t){
+    $('tab-'+t).classList.toggle('on',t===tab);
+    $('panel-'+t).classList.toggle('hidden',t!==tab);
+  });
+}
+var PHASES=['lobby','read','search1','discuss1','search2','discuss2','vote','ended'];
+function renderStepper(pub){
+  var idx=PHASES.indexOf(pub.phase);
+  var html='';
+  for(var i=0;i<PHASES.length;i++)html+='<i class="'+(i===idx?'on':i<idx?'done':'')+'"></i>';
+  $('stepper').innerHTML=html;
+}
+function render(){
+  var pub=S.pub;if(!pub)return;
+  if(pub.scriptId&&document.body.getAttribute('data-theme')!==pub.scriptId)
+    document.body.setAttribute('data-theme',pub.scriptId);
+  $('room-code').textContent=pub.room;
+  renderStepper(pub);
+  var titles={lobby:'🎭 大厅 · 等待上场',read:'📜 读剧本',search1:'🔍 第一轮搜证',
+    discuss1:'💬 第一轮讨论',search2:'🔍 第二轮搜证',discuss2:'💬 第二轮讨论',
+    vote:'🗳️ 投票指认凶手',ended:'🎉 真相揭晓'};
+  $('phase-title').textContent=titles[pub.phase]||pub.phase;
+  var subs={lobby:'已上场 '+pub.players.length+'/6 人，满 6 人开演',
+    read:'看清你的剧本和秘密，然后点准备（'+pub.readyCount+'/6）',
+    search1:'选 2 个地点搜证（已搜 '+pub.searchedCount+'/6）',
+    discuss1:'分享线索，互相试探（已准备 '+pub.readyCount+'/6）',
+    search2:'再选 2 个地点搜证（已搜 '+pub.searchedCount+'/6）',
+    discuss2:'最后盘一遍证据（已准备 '+pub.readyCount+'/6）',
+    vote:'投出你认为的凶手（已投 '+pub.votedCount+'/6）',ended:''};
+  $('phase-sub').textContent=subs[pub.phase]||'';
+  var key=pub.phase;
+  if(key!==lastPhaseKey){lastPhaseKey=key;selLocations=[];selVote=S.priv?S.priv.myVote:null;
+    var mainEl=$('main');mainEl.classList.add('anim');
+    setTimeout(function(){mainEl.classList.remove('anim')},2200);
+    if(pub.phase==='read'){scriptOpen=true;showSplash('📜','读剧本','看清你的身份和秘密');sndHorn()}
+    if(pub.phase==='search1'){showSplash('🔍','第一轮搜证','选 2 个地点');sndBell()}
+    if(pub.phase==='discuss1'){switchTab('chat');showSplash('💬','讨论时间','谁在撒谎？');sndBell()}
+    if(pub.phase==='search2'){showSplash('🔍','第二轮搜证','再选 2 个地点');sndBell()}
+    if(pub.phase==='discuss2'){switchTab('chat');showSplash('💬','最后讨论','盘清证据再投票');sndBell()}
+    if(pub.phase==='vote'){showSplash('🗳️','投票指认','凶手就在你们中间');sndBell()}
+    if(pub.phase==='ended'){showSplash('🎉','真相揭晓','');sndHorn();buzz([120,60,200])}}
+  renderMain(pub);renderMyScript(pub);renderPanels(pub);renderHostControls(pub);
+}
+function waitingNames(pub,flag){
+  return pub.players.filter(function(p){return !p[flag]&&p.id!==S.myId}).map(function(p){return p.name});
+}
+var SCRIPT_DIFF={
+xiaoyuan:{stars:2,label:'入门',note:'校园题材最易懂，线索指向直接，适合第一次玩的朋友'},
+gubao:{stars:2,label:'入门',note:'继承权动机一目了然，新手友好'},
+zhibo:{stars:3,label:'进阶',note:'职场压榨人人能代入，但嫁祸变体容易带偏'},
+shenyuan:{stars:3,label:'进阶',note:'民国宅院，假账与嫁祸交织，要分清真假证据'},
+lieche:{stars:3,label:'进阶',note:'复仇动机太明显，反而要警惕是不是烟雾弹'},
+jianghu:{stars:4,label:'烧脑',note:'灭门之仇、令牌贪念、认亲身世，多条线互相干扰'},
+xueshan:{stars:4,label:'烧脑',note:'密室手法加代笔恩怨，时间线要盘得很细'},
+shenhai:{stars:5,label:'地狱',note:'日志和门禁全指向同一人——越铁的证据越可能是嫁祸'}};
+function diffText(id){
+var d=SCRIPT_DIFF[id];if(!d)return '';
+var s='';for(var i=0;i<5;i++)s+=i<d.stars?'★':'☆';
+return '难度 '+s+' '+d.label;
+}
+function renderMain(pub){
+  var el=$('main');var html='';
+  if(S.role!=='host'&&S.lastStateAt&&Date.now()-S.lastStateAt>25000&&pub.phase!=='ended'){
+    html+='<div class="card center" style="border-color:#ff8a76"><p>⚠️ 房主连接中断，游戏暂停。<br><span class="hint">房主重新打开页面即可恢复本局，你的剧本和线索不会丢。</span></p></div>';
+  }
+  if(pub.commitment&&pub.phase!=='lobby'&&pub.phase!=='ended'){
+    html+='<p class="hint center">🔒 凶手已锁定 · 指纹 '+esc(pub.commitment)+'（结算时验证）'+
+      (pub.spectators&&pub.spectators.length?' · 👁️ 观战：'+esc(pub.spectators.join('、')):'')+'</p>';
+  }
+  if(pub.phase==='lobby'){
+    html+='<div class="card"><h3>'+pub.scriptEmoji+' 本局剧本《'+esc(pub.scriptTitle)+'》</h3>'+
+      '<p class="hint">'+esc(pub.setting)+'</p><p class="hint">死者：'+esc(pub.victim)+'</p>'+
+      (SCRIPT_DIFF[pub.scriptId]?'<p class="hint"><b style="color:var(--gold)">'+diffText(pub.scriptId)+'</b> · '+esc(SCRIPT_DIFF[pub.scriptId].note)+'</p>':'')+'</div>';
+    if(S.role==='host'){
+      html+='<p class="guide">房主选剧本（共 8 个，凶手随机）：</p><div>'+
+        SCRIPTS.map(function(sc,i){
+          return '<button class="opt script-opt'+(pub.scriptIdx===i?' sel':'')+'" data-script="'+i+'" data-stheme="'+sc.id+'">'+
+            '<b>'+sc.emoji+' 《'+esc(sc.title)+'》</b><span>'+esc(sc.tag)+' · <b style="color:var(--gold)">'+diffText(sc.id)+'</b><br>'+esc(SCRIPT_DIFF[sc.id]?SCRIPT_DIFF[sc.id].note:'')+'</span></button>';
+        }).join('')+'</div>';
+      html+='<button class="btn-ghost" id="btn-addbot" '+(pub.players.length>=6?'disabled':'')+'>🤖 添加机器人补位（'+pub.players.length+'/6）</button>';
+      html+='<button class="btn-gold" id="btn-start" '+(pub.players.length<6?'disabled':'')+'>🎭 开演（满 6 人）</button>';
+    }else{
+      html+='<div class="card center"><p>等待房主选剧本并开演…</p></div>';
+    }
+    html+='<div class="card"><h3>🎭 已上场（'+pub.players.length+'/6）</h3>'+
+      pub.players.map(function(p){
+        return '<div class="cast"><div class="face">'+(p.bot?'🤖':'🙂')+'</div><div><b>'+esc(p.name)+'</b>'+
+          (p.id===pub.hostId?' <span class="who">房主</span>':'')+
+          '<p>'+(p.connected?'在线':'离线')+'</p></div></div>';
+      }).join('')+'</div>';
+  }else if(pub.phase==='read'){
+    html+='<div class="paper"><span class="tag">案情</span><h4>《'+esc(pub.scriptTitle)+'》</h4>'+
+      '<p>'+esc(pub.intro)+'</p><p><b>死者：</b>'+esc(pub.victim)+'</p></div>';
+    var ready=S.priv&&S.priv.ready;
+    html+='<button class="btn-gold" id="btn-ready" '+(ready?'disabled':'')+'>'+
+      (ready?'⏳ 已准备，等待其他人读完…':'✅ 剧本读完了，准备搜证')+'</button>';
+    if(ready){var w=waitingNames(pub,'ready');if(w.length)html+='<p class="waiting">⏳ 还在等：'+esc(w.join('、'))+'</p>'}
+  }else if(pub.phase==='search1'||pub.phase==='search2'){
+    var searched=S.priv&&S.priv.searched;
+    if(searched){
+      html+='<div class="card center"><div style="font-size:38px">🔍</div><p>搜证完成，线索在下方「我的线索」里。<br>'+
+        '<span class="hint">可以先想想哪些线索要公开，哪些要藏着。</span></p></div>';
+      var w2=waitingNames(pub,'searched');if(w2.length)html+='<p class="waiting">⏳ 还在等：'+esc(w2.join('、'))+'</p>';
+    }else{
+      var deepDig=selLocations.length===2&&selLocations[0]===selLocations[1];
+      html+='<p class="guide">轮到你了：<b>选 2 次地点</b>搜证（已选 '+selLocations.length+'/2）'+(deepDig?' · <b>深挖模式</b>：第二次拿到深层人物线索':'')+'</p>';
+      html+='<p class="hint">策略：选两个不同地点是广撒网；连点同一地点两次是深挖，拿到该地点最有指向性的线索。别人搜得越多的地点，剩余线索越少。</p>';
+      html+='<div class="grid">'+pub.locations.map(function(l,i){
+        var cnt=selLocations.filter(function(x){return x===i}).length;
+        var tag=l.visits===0?'🌟 未探索':('已被搜 '+l.visits+' 次');
+        var rem=l.remaining<=0?'已搜空':('剩 '+l.remaining+' 条线索');
+        return '<button class="opt'+(cnt?' sel':'')+'" data-loc="'+i+'">'+
+          '<span class="ic">'+l.emoji+'</span><b>'+esc(l.name)+(cnt===2?' ×2 深挖':cnt===1?' ✓':'')+'</b><span>'+tag+' · '+rem+'</span></button>';
+      }).join('')+'</div>';
+      html+='<button class="btn-gold" id="btn-search" '+(selLocations.length!==2?'disabled':'')+'>🔍 出发搜证</button>';
+    }
+  }else if(pub.phase==='discuss1'||pub.phase==='discuss2'){
+    html+='<div class="card center"><div style="font-size:38px">💬</div><p>讨论时间：去下方讨论区盘逻辑，<br>把关键线索公开到证据板。</p>'+
+      '<p class="hint">问机器人「你怀疑谁」它会分析证据；点名问它，它会为自己辩解。</p></div>';
+    var ready2=S.priv&&S.priv.ready;
+    html+='<button class="btn-gold" id="btn-ready" '+(ready2?'disabled':'')+'>'+
+      (ready2?'⏳ 已准备，等待其他人…':(pub.phase==='discuss1'?'✅ 盘完了，准备第二轮搜证':'✅ 盘完了，准备投票'))+'</button>';
+    if(ready2){var w3=waitingNames(pub,'ready');if(w3.length)html+='<p class="waiting">⏳ 还在等：'+esc(w3.join('、'))+'</p>'}
+  }else if(pub.phase==='vote'){
+    var voted=S.priv&&S.priv.myVote;
+    html+='<p class="guide">谁是凶手？<b>投出你的一票</b></p><div>'+
+      pub.players.filter(function(p){return p.id!==S.myId}).map(function(p){
+        return '<button class="opt vote-opt'+(selVote===p.id?' sel':'')+'" data-vote="'+p.id+'" '+(voted?'disabled':'')+'>'+
+          '<span class="face">'+(p.charEmoji||'🙂')+'</span><span><b>'+esc(p.charName||p.name)+'</b>'+
+          '<span>'+esc(p.charRole||'')+' · '+esc(p.name)+'</span></span></button>';
+      }).join('')+'</div>';
+    html+='<button class="btn-red" id="btn-vote" '+(!selVote||voted?'disabled':'')+'>'+
+      (voted?'⏳ 已投票，等待揭晓…':'🗳️ 确认指认')+'</button>';
+    if(voted){var w4=waitingNames(pub,'voted');if(w4.length)html+='<p class="waiting">⏳ 还在等：'+esc(w4.join('、'))+'</p>'}
+  }else if(pub.phase==='ended'&&pub.results){
+    var r=pub.results;
+    html+='<div class="card ending-hero"><span class="e-ic">'+(r.caught?'🎉':'😈')+'</span>'+
+      '<div class="e-name">'+(r.caught?'凶手被指认出来了':'凶手逃脱了指认')+'</div>'+
+      '<p>凶手是 <b>'+esc(r.murdererChar)+'</b>（'+esc(r.murdererName)+' 扮演）。\n\n'+esc(r.truth)+'</p>'+
+      (r.commitment?'<p class="hint">🔒 凶手承诺验证：'+(r.commitVerified?'✅ 通过':'❌ 未通过')+'（开局公示的指纹 '+esc(r.commitment)+'，凶手开局即锁定，房主无法中途更换）</p>':'')+'</div>';
+    html+='<div class="card"><h3>🏆 结算排名</h3>'+r.rows.map(function(row,i){
+      var medal=['🥇','🥈','🥉'][i]||'🎭';
+      return '<div class="rank"><div class="medal">'+medal+'</div><div class="r-main">'+
+        '<div class="r-name">'+row.charEmoji+' '+esc(row.charName)+(row.isMurderer?' <span style="color:#ff8a76">凶手</span>':'')+'</div>'+
+        '<div class="r-sub">'+esc(row.name)+' · '+esc(row.charRole)+' · 得票 '+row.votes+'<br>'+esc(row.notes)+
+        '<br>秘密：'+esc(row.secret)+'</div></div>'+
+        '<div class="r-score"><b>'+row.score+'</b><span>分</span></div></div>';
+    }).join('')+'</div>';
+    if(S.role==='host')html+='<button class="btn-gold" id="btn-restart">🎭 再来一局（可换剧本）</button>';
+  }
+  el.innerHTML=html;
+  el.querySelectorAll('[data-script]').forEach(function(b){b.onclick=function(){hostSetScript(parseInt(b.getAttribute('data-script'),10))}});
+  el.querySelectorAll('[data-loc]').forEach(function(b){b.onclick=function(){
+    var li=parseInt(b.getAttribute('data-loc'),10);
+    var cnt=selLocations.filter(function(x){return x===li}).length;
+    if(cnt>=2)selLocations=selLocations.filter(function(x){return x!==li});
+    else if(selLocations.length<2)selLocations.push(li);
+    else if(cnt===1)selLocations=[li,li];
+    render();
+  }});
+  el.querySelectorAll('[data-vote]').forEach(function(b){b.onclick=function(){selVote=b.getAttribute('data-vote');render()}});
+  var bs=$('btn-start');if(bs)bs.onclick=hostStart;
+  var ba=$('btn-addbot');if(ba)ba.onclick=hostAddBot;
+  var br=$('btn-ready');if(br)br.onclick=function(){buzz(25);sendToHost({t:'ready'})};
+  var bsearch=$('btn-search');if(bsearch)bsearch.onclick=function(){
+    buzz(35);tone(520,0.12,'triangle',0.05);
+    sendToHost({t:'search',locations:selLocations.slice()});
+  };
+  var bv=$('btn-vote');if(bv)bv.onclick=function(){
+    var target=pub.players.filter(function(p){return p.id===selVote})[0];
+    if(target&&!confirm('确定指认「'+(target.charName||target.name)+'」是凶手吗？投出不能改。'))return;
+    buzz(35);tone(520,0.12,'triangle',0.05);
+    sendToHost({t:'vote',choice:selVote});
+  };
+  var brestart=$('btn-restart');if(brestart)brestart.onclick=hostRestart;
+}
+function renderMyScript(pub){
+  var el=$('myscript');
+  if(!S.priv||!S.priv.myScript||pub.phase==='lobby'||pub.phase==='ended'){el.innerHTML='';return}
+  var me=pub.players.filter(function(p){return p.id===S.myId})[0];
+  var html='<details class="fold" '+(scriptOpen?'open':'')+'><summary>🔒 我的剧本 · '+
+    esc(me&&me.charName?me.charName:'')+'（'+esc(me&&me.charRole?me.charRole:'')+'）点开查看</summary><div class="fold-body">'+
+    '<div class="paper"><span class="tag">专属剧本</span><h4>'+esc(me?me.charName:'')+' · '+esc(me?me.charRole:'')+'</h4>'+
+    '<p>'+esc(S.priv.myScript)+'</p>'+
+    '<div class="secret"><p><b>你的秘密：</b>'+esc(S.priv.mySecret)+'</p>'+
+    '<p><b>'+esc(S.priv.myTask)+'</b></p></div></div></div></details>';
+  if(S.priv.myClues&&S.priv.myClues.length){
+    html+='<div class="card"><h3>🗂️ 我的线索（'+S.priv.myClues.length+'）</h3>'+
+      S.priv.myClues.map(function(c,i){
+        return '<div class="clue"><span class="from">'+esc(c.loc)+'搜到</span>'+
+          (c.shared?'<span class="shared-tag">已公开</span>':'')+
+          '<br><b>'+esc(c.title)+'</b><p>'+esc(c.text)+'</p>'+
+          (!c.shared&&c.title!=='一无所获'?'<button class="btn-gold" data-share="'+i+'">📌 公开到证据板</button>':'')+
+          '</div>';
+      }).join('')+'</div>';
+  }
+  if(S.priv.notices&&S.priv.notices.length){
+    html+='<div class="card"><h3>🔔 提示</h3><div class="log">'+
+      S.priv.notices.map(function(n){return '<div>'+esc(n)+'</div>'}).join('')+'</div></div>';
+  }
+  el.innerHTML=html;
+  el.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){
+    buzz(25);sendToHost({t:'share',clueIdx:parseInt(b.getAttribute('data-share'),10)});
+  }});
+  var det=el.querySelector('details');
+  if(det)det.ontoggle=function(){scriptOpen=det.open};
+}
+function renderPanels(pub){
+  var ev=$('panel-evidence');
+  ev.innerHTML='<div class="card"><h3>📌 证据板（'+pub.evidence.length+'）</h3>'+
+    (pub.evidence.length?pub.evidence.map(function(e){
+      return '<div class="clue"><span class="from">'+esc(e.fromChar||e.from)+' 公开</span><br><b>'+esc(e.title)+'</b><p>'+esc(e.text)+'</p></div>';
+    }).join(''):'<p class="hint">还没有公开的线索。搜证后把关键线索公开到这里，大家一起盘。</p>')+'</div>';
+  var cast=$('panel-cast');
+  cast.innerHTML='<div class="card"><h3>🎭 角色表</h3>'+
+    pub.players.map(function(p){
+      var st=pub.phase==='lobby'?(p.connected?'在线':'离线'):
+        p.voted?'已投票':p.searched?'已搜证':p.ready?'已准备':'思考中';
+      return '<div class="cast"><div class="face">'+(p.charEmoji||(p.bot?'🤖':'🙂'))+'</div><div>'+
+        '<b>'+esc(p.charName||p.name)+'</b> <span class="who">'+esc(p.charRole||'')+'</span>'+
+        '<p>'+esc(p.charPublic||('玩家 '+p.name))+'</p></div>'+
+        '<div class="st">'+esc(p.name)+'<br>'+st+'</div></div>';
+    }).join('')+'</div>';
+  var chat=$('panel-chat');
+  var chatHtml='<div class="card"><h3>💬 讨论</h3><div class="log" id="chat-log">'+
+    (pub.chat.length?pub.chat.map(function(m){
+      return '<div><b>'+esc(m.char||m.name)+'</b>：'+esc(m.text)+'</div>';
+    }).join(''):'<div class="hint">还没有人说话。问机器人「你怀疑谁」，它会分析证据。</div>')+
+    '</div><div class="chatrow"><input id="chat-input" maxlength="200" placeholder="说点什么，盘盘逻辑…">'+
+    '<button class="btn-gold" id="btn-chat">发送</button></div></div>';
+  var oldInput=$('chat-input');
+  var draft=oldInput?oldInput.value:'';
+  var focused=oldInput&&document.activeElement===oldInput;
+  chat.innerHTML=chatHtml;
+  var input=$('chat-input');
+  if(input){
+    input.value=draft;
+    if(focused)input.focus();
+    var send=function(){
+      var text=input.value.trim();if(!text)return;
+      input.value='';sendToHost({t:'chat',text:text});
+    };
+    $('btn-chat').onclick=send;
+    input.onkeydown=function(e){if(e.key==='Enter')send()};
+  }
+  var logEl=$('chat-log');if(logEl)logEl.scrollTop=logEl.scrollHeight;
+}
+function renderHostControls(pub){
+  var el=$('host-controls');
+  if(S.role!=='host'||pub.phase==='lobby'||pub.phase==='ended'){el.innerHTML='';return}
+  el.innerHTML='<details class="fold"><summary>🛠️ 房主控制</summary><div class="fold-body">'+
+    '<p>有人掉线卡住流程时，用强制推进跳过当前阶段（未行动者由系统代打）。</p>'+
+    '<button class="btn-ghost" id="btn-force">⏩ 强制推进到下一阶段</button></div></details>';
+  var bf=$('btn-force');if(bf)bf.onclick=function(){if(confirm('确定强制推进？未行动的玩家将由系统代打。'))hostForceAdvance()};
+}
+
+// ============ 入口操作 ============
+function getNick(){
+  var n=$('nick').value.trim().slice(0,10);
+  if(!n){$('home-err').textContent='先填个昵称吧';return null}
+  return n;
+}
+$('btn-create').onclick=function(){
+  var nick=getNick();if(!nick)return;
+  S.role='host';S.name=nick;S.myId='u-'+uid(10);S.secret='s-'+uid(16);
+  S.room=roomCodeGen();
+  var host=newPlayer(S.myId,nick,S.secret,false);
+  H=newHostState(S.room,host);
+  saveSession();saveHost();showGame();S.pub=publicState();S.priv=privateState(host);render();
+  setConnState('正在连接中继…');
+  hostConnect().then(function(){broadcast()}).catch(function(e){setConnState(e.message)});
+};
+$('btn-join').onclick=function(){
+  var nick=getNick();if(!nick)return;
+  var code=$('join-code').value.trim().toUpperCase();
+  if(code.length!==6){$('home-err').textContent='房间码是 6 位';return}
+  S.role='guest';S.name=nick;S.myId='u-'+uid(10);S.secret='s-'+uid(16);S.room=code;
+  $('home-err').textContent='正在加入…';
+  guestConnect([0,1,2],function(err){$('home-err').textContent=err});
+};
+$('btn-rejoin').onclick=function(){
+  var sess=loadSession();if(!sess)return;
+  S.role=sess.role;S.room=sess.room;S.myId=sess.myId;S.secret=sess.secret;S.name=sess.name;
+  if(sess.role==='host'){
+    var saved=loadHost();
+    if(saved&&saved.room===sess.room){
+      H=saved;showGame();S.pub=publicState();
+      var me=playerById(S.myId);S.priv=me?privateState(me):null;
+      render();setConnState('正在恢复房间…');
+      var order=[sess.brokerIdx||0,0,1,2].filter(function(v,i,a){return a.indexOf(v)===i});
+      hostConnect(order).then(function(){broadcast();scheduleBots()}).catch(function(e){setConnState(e.message)});
+      return;
+    }
+    $('home-err').textContent='上一局的房间数据找不到了，请重新建房';
+  }else{
+    $('home-err').textContent='正在重连…';
+    guestConnect([sess.brokerIdx||0,0,1,2].filter(function(v,i,a){return a.indexOf(v)===i}),
+      function(err){$('home-err').textContent=err});
+  }
+};
+$('btn-invite').onclick=function(){
+  var link=location.origin+location.pathname+'?room='+S.room;
+  var text='《夜幕剧场》手机剧本杀，点链接输房间码 '+S.room+' 上场：'+link;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){alert('邀请链接已复制，发给朋友吧')},
+      function(){prompt('复制邀请链接：',text)});
+  }else prompt('复制邀请链接：',text);
+};
+$('btn-leave').onclick=function(){
+  if(!confirm('确定离开房间？'))return;
+  try{localStorage.removeItem('yemu-session');localStorage.removeItem('yemu-host')}catch(e){}
+  location.href=location.origin+location.pathname;
+};
+$('tab-evidence').onclick=function(){switchTab('evidence')};
+$('tab-cast').onclick=function(){switchTab('cast')};
+$('tab-chat').onclick=function(){switchTab('chat')};
+document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('button')&&e.target.id!=='btn-sound')sndClick();
+});
+try{if(!localStorage.getItem('yemuGuideSeen'))$('guide').classList.remove('hidden')}catch(e){}
+$('btn-guide-ok').onclick=function(){
+  $('guide').classList.add('hidden');
+  try{localStorage.setItem('yemuGuideSeen','1')}catch(e){}
+};
+$('btn-help').onclick=function(){$('guide').classList.remove('hidden')};
+$('btn-sound').onclick=function(){
+  soundOn=!soundOn;$('btn-sound').textContent=soundOn?'🔊':'🔇';
+  if(soundOn)sndBell();
+};
+if(/MicroMessenger/i.test(navigator.userAgent))$('wx-tip').classList.remove('hidden');
+(function init(){
+  var params=new URLSearchParams(location.search);
+  var room=params.get('room');
+  if(room)$('join-code').value=room.toUpperCase().slice(0,6);
+  var sess=loadSession();
+  if(sess)$('btn-rejoin').classList.remove('hidden');
+})();
+</script></body></html>
