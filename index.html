@@ -158,8 +158,6 @@
   .soundbtn,.helpbtn{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:50;width:42px;height:42px;min-height:0;
     margin:0;padding:0;border-radius:50%;background:rgba(26,20,32,.88);border:1px solid var(--line);font-size:18px;color:var(--mut)}
   .soundbtn{right:14px}.helpbtn{right:64px}
-  #wx-tip{position:fixed;top:0;left:0;right:0;z-index:80;background:#d8a94e;color:#2a1c04;
-    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-size:14.5px;font-weight:700;text-align:center;line-height:1.5}
   .leave{text-align:center;margin-top:22px}
   .leave a{color:var(--faint);font-size:13px;cursor:pointer;text-decoration:underline}
   .hidden{display:none!important}
@@ -296,7 +294,6 @@
 </style>
 </head>
 <body>
-<div id="wx-tip" class="hidden">⚠️ 微信内可能连不上房间<br>点右上角「···」→「在浏览器打开」</div>
 <button class="helpbtn" id="btn-help" title="玩法引导">?</button>
 <button class="soundbtn" id="btn-sound" title="音效开关">🔊</button>
 <div id="splash"><div class="s-ic" id="splash-ic">🎭</div><div class="s-title" id="splash-title"></div><div class="s-sub" id="splash-sub"></div><div class="s-rule"></div></div>
@@ -2071,7 +2068,6 @@ $('btn-sound').onclick=function(){
   soundOn=!soundOn;$('btn-sound').textContent=soundOn?'🔊':'🔇';
   if(soundOn)sndBell();
 };
-if(/MicroMessenger/i.test(navigator.userAgent))$('wx-tip').classList.remove('hidden');
 (function init(){
   var params=new URLSearchParams(location.search);
   var room=params.get('room');
