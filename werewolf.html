@@ -313,6 +313,48 @@ background:conic-gradient(from 0deg,rgba(139,26,26,.75) 0 30deg,rgba(74,45,110,.
 position:relative}
 .rose-window::after{content:'';position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#c9a227 0 22%,#8b1a1a 24% 58%,#2d1b4e 60%);border:1px solid #c9a227}
 .arch-frame{clip-path:polygon(50% 0,92% 9%,100% 22%,100% 100%,0 100%,0 22%,8% 9%)}
+
+/* ===== UI 精修 ===== */
+h1{font-size:44px!important;text-shadow:0 0 24px rgba(201,162,39,.45),0 2px 0 #0a0a0a}
+.rose-window{width:170px;height:170px;animation:roseGlow 5s ease-in-out infinite}
+@keyframes roseGlow{0%,100%{box-shadow:0 0 0 6px rgba(45,27,78,.9),0 0 0 7px rgba(201,162,39,.5),0 0 26px rgba(139,26,26,.45)}50%{box-shadow:0 0 0 6px rgba(45,27,78,.9),0 0 0 7px rgba(201,162,39,.75),0 0 46px rgba(139,26,26,.75)}}
+.card{position:relative;padding:18px 16px!important}
+.card::before,.card::after{content:'✦';position:absolute;color:rgba(201,162,39,.65);font-size:11px}
+.card::before{top:6px;left:8px}.card::after{top:6px;right:8px}
+.card h3{border-bottom:1px solid rgba(201,162,39,.35);padding-bottom:8px;margin-bottom:10px;text-align:center}
+#phase-title{font-family:'Cinzel','Songti SC',serif;font-size:21px;color:#c9a227;text-align:center;text-shadow:0 0 16px rgba(139,26,26,.8)}
+#phase-sub{text-align:center;color:rgba(233,225,245,.75)}
+#stepper{display:flex;gap:6px;justify-content:center;margin:10px 0}
+#stepper i{width:26px;height:3px;background:rgba(201,162,39,.22);display:block}
+#stepper i.on{background:#c9a227;box-shadow:0 0 10px rgba(201,162,39,.8)}
+#stepper i.done{background:rgba(139,26,26,.9)}
+.opt{padding:20px 8px 14px!important;transition:all .4s ease-out}
+.opt .ic{font-size:26px;display:block;margin-bottom:6px}
+.opt b{color:#f0d98c;font-family:'Songti SC',serif}
+.opt span{color:rgba(233,225,245,.7);font-size:12px}
+.opt:disabled{opacity:.45;filter:grayscale(.7)}
+.opt.sel{box-shadow:0 0 18px rgba(139,26,26,.65),inset 0 0 0 1px #c9a227}
+.btn-gold,.btn-red,.btn-ghost{padding:15px!important;font-size:16px;margin-top:10px}
+.btn-gold:active,.btn-red:active,.btn-ghost:active{transform:translateY(1px)}
+.log div{padding:7px 10px;border-left:2px solid rgba(201,162,39,.35);margin:5px 0;background:rgba(10,10,10,.28);line-height:1.65}
+.cast{border-bottom:1px solid rgba(201,162,39,.18);padding:9px 2px}
+.cast .face{font-size:22px}
+.tag{background:#8b1a1a!important;color:#f0d98c!important;border:1px solid #c9a227;padding:2px 10px;letter-spacing:.15em}
+.secret{border:1px dashed rgba(201,162,39,.5);padding:10px;margin-top:10px;background:rgba(139,26,26,.14)}
+.guide{text-align:center;color:#e9e1f5;line-height:1.8;margin:12px 4px}
+.guide b{color:#f0d98c}
+.waiting{text-align:center;color:rgba(233,225,245,.65)}
+.ending-hero{text-align:center;padding:26px 16px!important}
+.ending-hero .e-ic{font-size:52px;display:block;text-shadow:0 0 30px rgba(201,162,39,.7)}
+.ending-hero .e-name{font-family:'Cinzel','Songti SC',serif;font-size:20px;color:#c9a227;margin-top:10px;line-height:1.6}
+.rank{border-bottom:1px solid rgba(201,162,39,.18);padding:9px 2px}
+.medals,.medal{font-size:22px}
+#splash{background:radial-gradient(ellipse at center,rgba(74,45,110,.96),rgba(10,10,10,.98))!important}
+#splash .s-title{font-family:'Cinzel','Songti SC',serif!important;color:#c9a227!important;letter-spacing:.2em}
+.chatrow{display:flex;gap:8px;margin-top:10px}
+.chatrow input{flex:1;padding:12px}
+.chatrow .btn-gold{margin-top:0;width:auto;padding:12px 20px!important}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(201,162,39,.5)}
 </style>
 </head>
 <body>
