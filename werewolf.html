@@ -335,7 +335,7 @@ position:relative}
     <div class="rose-window" aria-hidden="true"></div>
     <h1 class="serif">月夜狼人</h1>
     <p class="hero-en">The Moonlit Village</p>
-    <p class="sub">六个村民 · 两只狼人 · 天黑请闭眼</p>
+    <p class="sub">6—7 人 · 两只狼人 · 天黑请闭眼</p>
   </header>
   <div class="card">
     <label for="nick">你的昵称</label>
@@ -507,9 +507,14 @@ wolf:{name:'狼人',emoji:'🐺',camp:'wolf',desc:'夜里和同伴共同选一�
 villager:{name:'村民',emoji:'🧑‍🌾',camp:'good',desc:'没有特殊能力。靠发言和投票找出狼人。'},
 seer:{name:'预言家',emoji:'🔮',camp:'good',desc:'每晚查验一人的身份（狼人或好人）。小心别太早暴露，狼人会优先刀你。'},
 witch:{name:'女巫',emoji:'🧪',camp:'good',desc:'有一瓶解药（救活今晚被刀的人）和一瓶毒药（毒死一人），各用一次，同一晚不能双开。'},
-hunter:{name:'猎人',emoji:'🏹',camp:'good',desc:'死时（被刀或被放逐）可以开枪带走一人。被女巫毒死不能开枪。'}
+hunter:{name:'猎人',emoji:'🏹',camp:'good',desc:'死时（被刀或被放逐）可以开枪带走一人。被女巫毒死不能开枪。'},
+guard:{name:'守卫',emoji:'🛡️',camp:'good',desc:'每晚守护一人免于狼人杀害（不能连续两晚守同一人）。注意：同守同救（守卫守住+女巫救）目标反而会死。'},
+idiot:{name:'白痴',emoji:'🃏',camp:'good',desc:'被投票放逐时翻牌免死，之后不能投票，但可以继续发言。被刀或被毒正常死亡。'}
 };
-var ROLE_DECK=['wolf','wolf','villager','seer','witch','hunter'];
+var DECKS={
+6:['wolf','wolf','villager','seer','witch','hunter'],
+7:['wolf','wolf','seer','witch','hunter','guard','idiot']
+};
 var BOT_NAMES=['阿青','老周','小满','阿棠','子墨','青禾','大刘','小鹿'];
 var BOT_TALK={
 open:['我先表个态，我是好人，昨晚睡得很香。','天亮了，先听听大家怎么说。','我是村民，别乱投我。'],
@@ -630,10 +635,10 @@ if(S.mqtt&&S.mqtt.connected)S.mqtt.publish(topicC2H(),JSON.stringify(msg));
 // ============ 主机引擎：狼人杀 ============
 function newPlayer(id,name,secret,bot){
 return {id:id,name:name,secret:secret,bot:!!bot,role:null,alive:true,seat:0,persona:bot?pick(['calm','chatty','sharp','kind']):null,
-connected:true,lastSeen:Date.now(),notices:[],seerChecks:[]};
+connected:true,lastSeen:Date.now(),notices:[],seerChecks:[],idiotFlipped:false};
 }
 function newHostState(room,host){
-return {room:room,hostId:host.id,phase:'lobby',day:0,players:[host],
+return {room:room,hostId:host.id,phase:'lobby',day:0,mode:6,players:[host],
 ready:{},votes:{},night:{},witch:{save:true,poison:true},pendingHunter:null,
 log:['🌙 房间已创建，等待村民上场（6 人开局）。'],chat:[],results:null,
 spectators:[],botTalked:{},accusations:[]};
@@ -644,7 +649,7 @@ function playerById(id){for(var i=0;i<H.players.length;i++)if(H.players[i].id===
 function alivePlayers(){return H.players.filter(function(p){return p.alive})}
 function aliveWolves(){return alivePlayers().filter(function(p){return p.role==='wolf'})}
 function publicState(){
-return {room:H.room,phase:H.phase,hostId:H.hostId,day:H.day,
+return {room:H.room,phase:H.phase,hostId:H.hostId,day:H.day,mode:H.mode,
 readyCount:Object.keys(H.ready).length,votedCount:Object.keys(H.votes).length,
 players:H.players.map(function(p){return{id:p.id,name:p.name,bot:p.bot,seat:p.seat,alive:p.alive,
 connected:p.bot||p.id===H.hostId||(Date.now()-p.lastSeen<35000),
@@ -689,10 +694,10 @@ logLine('👁️ '+(msg.name||'观众')+' 进来观战了。');
 }
 broadcast();return;
 }
-if(H.players.length>=6){sendError(msg,'房间已满（6 人）');return}
+if(H.players.length>=H.mode){sendError(msg,'房间已满（'+H.mode+' 人）');return}
 p=newPlayer(msg.id,(msg.name||'玩家').slice(0,10),msg.secret,false);
 H.players.push(p);
-logLine('🧑‍🌾 '+p.name+' 进村了（'+H.players.length+'/6）。');
+logLine('🧑‍🌾 '+p.name+' 进村了（'+H.players.length+'/'+H.mode+'）。');
 }else{
 if(p.secret!==msg.secret){sendError(msg,'身份验证失败');return}
 p.lastSeen=Date.now();p.connected=true;if(msg.name)p.name=msg.name.slice(0,10);
@@ -731,7 +736,7 @@ if(H.phase!=='hunter'||H.pendingHunter!==p.id)return;
 hunterShoot(p,msg.choice);return;
 }
 if(msg.t==='vote'){
-if(H.phase!=='vote'||!p.alive)return;
+if(H.phase!=='vote'||!p.alive||p.idiotFlipped)return;
 if(H.votes[p.id])return;
 var target=playerById(msg.choice);
 if(!target||!target.alive||target.id===p.id)return;
@@ -757,8 +762,8 @@ if(phase==='vote')H.votes={};
 broadcast();scheduleBots();
 }
 function hostStart(){
-if(S.role!=='host'||!H||H.players.length!==6)return;
-var deck=shuffle(ROLE_DECK.slice());
+if(S.role!=='host'||!H||H.players.length!==H.mode)return;
+var deck=shuffle(DECKS[H.mode].slice());
 H.players.forEach(function(p,i){p.role=deck[i];p.alive=true;p.seat=i+1;p.seerChecks=[]});
 H.day=0;H.witch={save:true,poison:true};H.accusations=[];H.results=null;H.chat=[];
 logLine('🌙 身份已发放。天黑请闭眼——先看清你的身份。');
@@ -766,9 +771,10 @@ setPhase('read');
 }
 function startNight(){
 H.day++;
-H.night={wolfVotes:{},killTarget:null,seerTarget:null,witchSave:false,witchPoison:null,done:{}};
-logLine('🌑 第 '+H.day+' 夜，天黑请闭眼。狼人请睁眼。');
-setPhase('night-wolf');
+H.night={wolfVotes:{},killTarget:null,seerTarget:null,witchSave:false,witchPoison:null,guardTarget:null,done:{}};
+var guard=alivePlayers().filter(function(p){return p.role==='guard'})[0];
+if(guard){logLine('🌑 第 '+H.day+' 夜，天黑请闭眼。守卫请睁眼。');setPhase('night-guard')}
+else{logLine('🌑 第 '+H.day+' 夜，天黑请闭眼。狼人请睁眼。');setPhase('night-wolf')}
 }
 function maybeAdvanceReady(){
 if(H.phase==='read'){
@@ -782,6 +788,16 @@ setPhase('vote');
 }
 function handleNightAction(p,msg){
 if(!p.alive)return;
+if(H.phase==='night-guard'&&p.role==='guard'){
+var gt=playerById(msg.choice);
+if(!gt||!gt.alive)return;
+if(H.lastGuard===gt.id){notice(p,'🛡️ 不能连续两晚守同一人，换一个。');broadcast();return}
+H.night.guardTarget=gt.id;H.lastGuard=gt.id;
+notice(p,'🛡️ 你守护了 '+gt.name);
+H.night.done[p.id]=true;
+logLine('🛡️ 守卫请闭眼。狼人请睁眼。');
+setPhase('night-wolf');return;
+}
 if(H.phase==='night-wolf'&&p.role==='wolf'){
 var t=playerById(msg.choice);
 if(!t||!t.alive||t.role==='wolf')return;
@@ -789,6 +805,9 @@ H.night.wolfVotes[p.id]=msg.choice;
 H.night.done[p.id]=true;
 notice(p,'🐺 你选择刀 '+t.name);
 broadcast();maybeFinishWolf();return;
+}
+if(H.phase==='night-guard'&&!alivePlayers().some(function(p){return p.role==='guard'})){
+logLine('🛡️ 守卫请闭眼。狼人请睁眼。');setPhase('night-wolf');
 }
 if(H.phase==='night-seer'&&p.role==='seer'){
 var t2=playerById(msg.choice);
@@ -827,7 +846,11 @@ else{logLine('🔮 预言家请闭眼。女巫请睁眼。');setPhase('night-wit
 }
 function resolveNight(){
 var deaths=[];
-if(H.night.killTarget&&!H.night.witchSave){
+var guarded=H.night.killTarget&&H.night.guardTarget===H.night.killTarget;
+if(H.night.killTarget&&guarded&&H.night.witchSave){
+var v0=playerById(H.night.killTarget);
+if(v0&&v0.alive){v0.alive=false;deaths.push({p:v0,cause:'同守同救，不幸身亡',canShoot:true})}
+}else if(H.night.killTarget&&!H.night.witchSave&&!guarded){
 var v=playerById(H.night.killTarget);
 if(v&&v.alive){v.alive=false;deaths.push({p:v,cause:'被狼人杀害',canShoot:true})}
 }
@@ -865,7 +888,7 @@ setPhase('discuss');
 }
 function maybeResolveVote(){
 if(H.phase!=='vote')return;
-if(Object.keys(H.votes).length<alivePlayers().length)return;
+if(Object.keys(H.votes).length<alivePlayers().filter(function(p){return !p.idiotFlipped}).length)return;
 var tally={};
 Object.keys(H.votes).forEach(function(k){var v=H.votes[k];tally[v]=(tally[v]||0)+1});
 var top=null,topN=0,tie=false;
@@ -879,6 +902,12 @@ if(checkWin())return;
 startNight();return;
 }
 var exiled=playerById(top);
+if(exiled.role==='idiot'&&!exiled.idiotFlipped){
+exiled.idiotFlipped=true;
+logLine('🃏 '+exiled.name+' 被放逐——翻牌！他是白痴，免死，但之后不能投票。');
+if(checkWin())return;
+startNight();return;
+}
 exiled.alive=false;
 logLine('🗳️ '+exiled.name+' 被投票放逐（'+topN+' 票）。');
 if(checkWin())return;
@@ -905,13 +934,25 @@ logLine('🎉 '+text);
 setPhase('ended');
 }
 // ---- 房主控制 ----
+function hostSetMode(m){
+if(S.role!=='host'||!H||H.phase!=='lobby')return;
+if(m!==6&&m!==7)return;
+H.mode=m;
+while(H.players.length>m){
+var removed=false;
+for(var i=H.players.length-1;i>=0;i--)if(H.players[i].bot){H.players.splice(i,1);removed=true;break}
+if(!removed)break;
+}
+logLine('🌙 房主切换为 '+m+' 人局。');
+broadcast();
+}
 function hostAddBot(){
-if(S.role!=='host'||!H||H.phase!=='lobby'||H.players.length>=6)return;
+if(S.role!=='host'||!H||H.phase!=='lobby'||H.players.length>=H.mode)return;
 var used=H.players.map(function(p){return p.name});
 var name=BOT_NAMES.filter(function(n){return used.indexOf(n)<0 && used.indexOf('🤖'+n)<0})[0]||('机器人'+uid(3));
 var bot=newPlayer('bot-'+uid(8),'🤖'+name,'bot-secret-'+uid(8),true);
 H.players.push(bot);
-logLine('🤖 '+bot.name+' 进村了（'+H.players.length+'/6）。');
+logLine('🤖 '+bot.name+' 进村了（'+H.players.length+'/'+H.mode+'）。');
 broadcast();
 }
 function hostRemoveBot(){
@@ -924,10 +965,16 @@ if(S.role!=='host'||!H)return;
 if(H.phase==='read'||H.phase==='discuss'){
 H.players.forEach(function(p){if(p.alive||H.phase==='read')H.ready[p.id]=true});
 maybeAdvanceReady();
+}else if(H.phase==='night-guard'){
+var gd=alivePlayers().filter(function(p){return p.role==='guard'})[0];
+if(gd)botNightAction(gd);else setPhase('night-wolf');
 }else if(H.phase==='night-wolf'){
 aliveWolves().forEach(function(p){if(!H.night.wolfVotes[p.id])botNightAction(p)});
 maybeFinishWolf();
-}else if(H.phase==='night-seer'){
+}else if(H.phase==='night-guard'&&!alivePlayers().some(function(p){return p.role==='guard'})){
+logLine('🛡️ 守卫请闭眼。狼人请睁眼。');setPhase('night-wolf');
+}
+if(H.phase==='night-seer'){
 var seer=alivePlayers().filter(function(p){return p.role==='seer'})[0];
 if(seer)botNightAction(seer);else setPhase('night-witch');
 }else if(H.phase==='night-witch'){
@@ -937,7 +984,7 @@ if(witch)botNightAction(witch);else resolveNight();
 var hunter=playerById(H.pendingHunter);
 if(hunter)hunterShoot(hunter,botHunterChoice(hunter));
 }else if(H.phase==='vote'){
-alivePlayers().forEach(function(p){if(!H.votes[p.id])H.votes[p.id]=botVoteChoice(p)});
+alivePlayers().forEach(function(p){if(!p.idiotFlipped&&!H.votes[p.id])H.votes[p.id]=botVoteChoice(p)});
 maybeResolveVote();
 }
 }
@@ -955,6 +1002,9 @@ S.mqtt.publish(topicAll(),JSON.stringify({t:'state',pub:publicState()}));
 // 女巫/预言家已死时夜晚自动跳过
 setInterval(function(){
 if(S.role!=='host'||!H)return;
+if(H.phase==='night-guard'&&!alivePlayers().some(function(p){return p.role==='guard'})){
+logLine('🛡️ 守卫请闭眼。狼人请睁眼。');setPhase('night-wolf');
+}
 if(H.phase==='night-seer'&&!alivePlayers().some(function(p){return p.role==='seer'})){
 logLine('🔮 预言家请闭眼。女巫请睁眼。');setPhase('night-witch');
 }
@@ -1002,7 +1052,10 @@ var s=botSuspect(hunter);
 return s?s.id:null;
 }
 function botNightAction(bot){
-if(H.phase==='night-wolf'&&bot.role==='wolf'&&bot.alive){
+if(H.phase==='night-guard'&&bot.role==='guard'&&bot.alive){
+var poolG=alivePlayers().filter(function(p){return p.id!==H.lastGuard});
+if(poolG.length)handleNightAction(bot,{choice:pick(poolG).id});
+}else if(H.phase==='night-wolf'&&bot.role==='wolf'&&bot.alive){
 if(H.night.wolfVotes[bot.id])return;
 // 狼人优先刀跳预言家的人，其次随机好人；同伴已选则跟刀
 var existing=Object.keys(H.night.wolfVotes).map(function(k){return H.night.wolfVotes[k]})[0];
@@ -1016,7 +1069,10 @@ var pool=claimants.length?claimants:alivePlayers().filter(function(p){return p.r
 target=pick(pool);
 }
 if(target)handleNightAction(bot,{choice:target.id});
-}else if(H.phase==='night-seer'&&bot.role==='seer'&&bot.alive){
+}else if(H.phase==='night-guard'&&!alivePlayers().some(function(p){return p.role==='guard'})){
+logLine('🛡️ 守卫请闭眼。狼人请睁眼。');setPhase('night-wolf');
+}
+if(H.phase==='night-seer'&&bot.role==='seer'&&bot.alive){
 var checked=bot.seerChecks.map(function(c){return c.name});
 var pool2=alivePlayers().filter(function(p){return p.id!==bot.id&&checked.indexOf(p.name)<0});
 if(pool2.length)handleNightAction(bot,{choice:pick(pool2).id});
@@ -1052,12 +1108,12 @@ setTimeout(function(){if(H&&H.phase===phase&&bot.alive)botDiscuss(bot)},6500+i*3
 function botAct(bot,phase){
 if(phase==='read'){
 H.ready[bot.id]=true;broadcast();maybeAdvanceReady();
-}else if(phase==='night-wolf'||phase==='night-seer'||phase==='night-witch'){
+}else if(phase==='night-guard'||phase==='night-wolf'||phase==='night-seer'||phase==='night-witch'){
 botNightAction(bot);
 }else if(phase==='discuss'){
 if(bot.alive){H.ready[bot.id]=true;broadcast();maybeAdvanceReady()}
 }else if(phase==='vote'){
-if(bot.alive&&!H.votes[bot.id]){
+if(bot.alive&&!bot.idiotFlipped&&!H.votes[bot.id]){
 var choice=botVoteChoice(bot);
 H.votes[bot.id]=choice;
 botSay(bot,fillTalk(pick(CONTEXT_TALK.voteReason),playerById(choice)));
@@ -1178,12 +1234,12 @@ function switchTab(tab){
   });
 }
 var PHASES=['lobby','read','search1','discuss1','search2','discuss2','vote','ended'];
-var PHASES=['lobby','read','night-wolf','night-seer','night-witch','discuss','vote','hunter','ended'];
+var PHASES=['lobby','read','night-guard','night-wolf','night-seer','night-witch','discuss','vote','hunter','ended'];
 var lastPhaseKey=null,selTarget=null,roleOpen=true;
 function renderStepper(pub){
   var steps=['lobby','read','night-wolf','discuss','vote','ended'];
   var idx=steps.indexOf(pub.phase);
-  if(pub.phase==='night-seer'||pub.phase==='night-witch')idx=2;
+  if(pub.phase==='night-guard'||pub.phase==='night-seer'||pub.phase==='night-witch')idx=2;
   if(pub.phase==='hunter')idx=4;
   var html='';
   for(var i=0;i<steps.length;i++)html+='<i class="'+(i===idx?'on':i<idx?'done':'')+'"></i>';
@@ -1206,14 +1262,14 @@ function render(){
   var pub=S.pub;if(!pub)return;
   $('room-code').textContent=pub.room;
   renderStepper(pub);
-  var titles={lobby:'🌙 村口 · 等待进村',read:'🎭 看身份','night-wolf':'🌑 天黑 · 狼人行动',
+  var titles={lobby:'🌙 村口 · 等待进村',read:'🎭 看身份','night-guard':'🌑 天黑 · 守卫行动','night-wolf':'🌑 天黑 · 狼人行动',
     'night-seer':'🌑 天黑 · 预言家行动','night-witch':'🌑 天黑 · 女巫行动',
     discuss:'☀️ 白天讨论',vote:'🗳️ 投票放逐',hunter:'🏹 猎人开枪',ended:'🎉 游戏结束'};
   $('phase-title').textContent=(pub.day?'第 '+pub.day+' 天 · ':'')+(titles[pub.phase]||pub.phase);
   var alive=pub.players.filter(function(p){return p.alive}).length;
-  var subs={lobby:'已进村 '+pub.players.length+'/6 人，满 6 人开局',
-    read:'看清你的身份，别让旁边的人偷看（'+pub.readyCount+'/6）',
-    'night-wolf':'所有人闭眼，狼人在手机上选刀', 'night-seer':'预言家在手机上查验一人',
+  var subs={lobby:'已进村 '+pub.players.length+'/'+pub.mode+' 人，满员开局',
+    read:'看清你的身份，别让旁边的人偷看（'+pub.readyCount+'/'+pub.mode+'）',
+    'night-guard':'守卫在手机上选守护对象','night-wolf':'所有人闭眼，狼人在手机上选刀', 'night-seer':'预言家在手机上查验一人',
     'night-witch':'女巫决定救人、毒人或跳过',
     discuss:'存活 '+alive+' 人 · 盘逻辑，准备好点准备',
     vote:'投出你认为的狼人（已投 '+pub.votedCount+'/'+alive+'）',
@@ -1224,7 +1280,7 @@ function render(){
     var mainEl=$('main');mainEl.classList.add('anim');
     setTimeout(function(){mainEl.classList.remove('anim')},2200);
     if(pub.phase==='read'){roleOpen=true;showSplash('🎭','看身份','别让旁边的人偷看');sndHorn()}
-    if(pub.phase==='night-wolf'){showSplash('🌑','天黑请闭眼','狼人请睁眼');sndHorn();buzz(80)}
+    if(pub.phase==='night-guard'||pub.phase==='night-wolf'){showSplash('🌑','天黑请闭眼',pub.phase==='night-guard'?'守卫请睁眼':'狼人请睁眼');sndHorn();buzz(80)}
     if(pub.phase==='discuss'){switchTab('chat');showSplash('☀️','天亮了','讨论盘逻辑');sndBell()}
     if(pub.phase==='vote'){showSplash('🗳️','投票放逐','谁是狼人？');sndBell()}
     if(pub.phase==='hunter'){showSplash('🏹','猎人开枪','');sndHorn()}
@@ -1237,12 +1293,17 @@ function renderMain(pub){
     html+='<div class="card center" style="border-color:#ff8a76"><p>⚠️ 房主连接中断，游戏暂停。<br><span class="hint">房主重新打开页面即可恢复本局。</span></p></div>';
   }
   if(pub.phase==='lobby'){
-    html+='<div class="card"><h3>🐺 6 人局配置</h3><p class="hint">2 狼人 · 1 村民 · 预言家 · 女巫 · 猎人<br>人数不够房主加机器人补位，1 人加 5 机器人也能完整玩一局。</p></div>';
+    var cfg=pub.mode===7?'2 狼人 · 预言家 · 女巫 · 猎人 · 守卫 · 白痴':'2 狼人 · 1 村民 · 预言家 · 女巫 · 猎人';
+    html+='<div class="card"><h3>🐺 '+pub.mode+' 人局配置</h3><p class="hint">'+cfg+'<br>人数不够房主加机器人补位，一个人加机器人也能完整玩一局。</p></div>';
     if(S.role==='host'){
-      html+='<button class="btn-ghost" id="btn-addbot" '+(pub.players.length>=6?'disabled':'')+'>🤖 添加机器人补位（'+pub.players.length+'/6）</button>';
-      html+='<button class="btn-gold" id="btn-start" '+(pub.players.length<6?'disabled':'')+'>🌑 天黑请闭眼 · 开局</button>';
+      html+='<div class="grid"><button class="opt'+(pub.mode===6?' sel':'')+'" id="btn-mode6"><span class="ic">🐺</span><b>6 人局</b><span>经典配置</span></button>'+
+      '<button class="opt'+(pub.mode===7?' sel':'')+'" id="btn-mode7"><span class="ic">🛡️</span><b>7 人局</b><span>加守卫+白痴</span></button></div>';
+    }
+    if(S.role==='host'){
+      html+='<button class="btn-ghost" id="btn-addbot" '+(pub.players.length>=pub.mode?'disabled':'')+'>🤖 添加机器人补位（'+pub.players.length+'/6）</button>';
+      html+='<button class="btn-gold" id="btn-start" '+(pub.players.length<pub.mode?'disabled':'')+'>🌑 天黑请闭眼 · 开局</button>';
     }else html+='<div class="card center"><p>等待房主开局…</p></div>';
-    html+='<div class="card"><h3>👥 已进村（'+pub.players.length+'/6）</h3>'+
+    html+='<div class="card"><h3>👥 已进村（'+pub.players.length+'/'+pub.mode+'）</h3>'+
       pub.players.map(function(p){
         return '<div class="cast"><div class="face">'+(p.bot?'🤖':'🙂')+'</div><div><b>'+esc(p.name)+'</b>'+
         (p.id===pub.hostId?' <span class="who">房主</span>':'')+'</div></div>';
@@ -1251,7 +1312,7 @@ function renderMain(pub){
     var ready=priv&&priv.ready;
     html+='<button class="btn-gold" id="btn-ready" '+(ready?'disabled':'')+'>'+
       (ready?'⏳ 已准备，等待其他人…':'✅ 身份看完了，准备天黑')+'</button>';
-  }else if(pub.phase==='night-wolf'||pub.phase==='night-seer'||pub.phase==='night-witch'){
+  }else if(pub.phase==='night-guard'||pub.phase==='night-wolf'||pub.phase==='night-seer'||pub.phase==='night-witch'){
     html+=renderNight(pub,priv);
   }else if(pub.phase==='discuss'){
     if(priv&&!priv.alive)html+='<div class="card center"><p>💀 你已出局，观战中。别出声剧透哦。</p></div>';
@@ -1263,7 +1324,8 @@ function renderMain(pub){
       if(ready2){var w=waitingNames(pub,'ready');if(w.length)html+='<p class="waiting">⏳ 还在等：'+esc(w.join('、'))+'</p>'}
     }
   }else if(pub.phase==='vote'){
-    if(priv&&!priv.alive)html+='<div class="card center"><p>💀 你已出局，等待投票结果。</p></div>';
+    if(priv&&priv.role==='idiot'&&pub.players.some(function(p){return p.id===S.myId&&p.idiotFlipped}))html+='<div class="card center"><p>🃏 你已翻牌，不能投票，等待结果。</p></div>';
+    else if(priv&&!priv.alive)html+='<div class="card center"><p>💀 你已出局，等待投票结果。</p></div>';
     else{
       var voted=priv&&priv.myVote;
       html+='<p class="guide">你认为谁是<b>狼人</b>？选一人放逐（投出锁定）</p>';
@@ -1294,6 +1356,8 @@ function renderMain(pub){
     selTarget=b.getAttribute('data-target');render();
   }});
   var ba=$('btn-addbot');if(ba)ba.onclick=function(){hostAddBot()};
+  var bm6=$('btn-mode6');if(bm6)bm6.onclick=function(){hostSetMode(6)};
+  var bm7=$('btn-mode7');if(bm7)bm7.onclick=function(){hostSetMode(7)};
   var bs=$('btn-start');if(bs)bs.onclick=function(){hostStart()};
   var br=$('btn-ready');if(br)br.onclick=function(){sendToHost({t:'ready'})};
   var bv=$('btn-vote');if(bv)bv.onclick=function(){if(selTarget)sendToHost({t:'vote',choice:selTarget})};
@@ -1309,6 +1373,12 @@ function renderNight(pub,priv){
   if(!priv||!priv.role)return '<div class="card center"><p>🌑 天黑请闭眼…</p></div>';
   if(!priv.alive)return '<div class="card center"><p>💀 你已出局，夜里安静观战。</p></div>';
   if(priv.nightDone)return '<div class="card center"><p>✅ 你已行动，等待天亮…</p></div>';
+  if(pub.phase==='night-guard'){
+    if(priv.role!=='guard')return '<div class="card center"><p>🌑 守卫正在行动，你闭眼等待…</p></div>';
+    return '<p class="guide">🛡️ 你是守卫，选一人<b>今晚守护</b>（不能连续两晚守同一人；同守同救目标会死）</p>'+
+      playerGrid(pub,{hint:'点选守护'})+
+      '<button class="btn-gold" id="btn-night" '+(!selTarget?'disabled':'')+'>🛡️ 守护他</button>';
+  }
   if(pub.phase==='night-wolf'){
     if(priv.role!=='wolf')return '<div class="card center"><p>🌑 狼人正在行动，你闭眼等待…</p></div>';
     return '<p class="guide">🐺 你是狼人，同伴：<b>'+esc((priv.wolfMates||[]).join('、'))+'</b><br>选一人今晚刀掉（狼人投票，票高者死）</p>'+
