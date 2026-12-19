@@ -950,7 +950,7 @@ deaths.forEach(function(d){logLine('💀 '+d.p.name+' '+d.cause+'。')});
 var hunterDeath=deaths.filter(function(d){return d.p.role==='hunter'&&d.canShoot})[0];
 if(checkWin())return;
 if(hunterDeath){
-H.pendingHunter=hunterDeath.p.id;
+H.pendingHunter=hunterDeath.p.id;H.hunterReturn='discuss';
 logLine('🏹 猎人 '+hunterDeath.p.name+' 倒下了，他可以开枪带走一人！');
 setPhase('hunter');return;
 }
@@ -966,8 +966,8 @@ logLine('🏹 猎人开枪，带走了 '+target.name+'！');
 }else logLine('🏹 猎人没有开枪。');
 if(checkWin())return;
 if(H.phase==='hunter'){
-logLine('💬 白天讨论：盘逻辑，找狼人。');
-setPhase('discuss');
+if(H.hunterReturn==='night'){startNight()}
+else{logLine('💬 白天讨论：盘逻辑，找狼人。');setPhase('discuss')}
 }
 }
 function maybeResolveVote(){
@@ -996,7 +996,7 @@ exiled.alive=false;
 logLine('🗳️ '+exiled.name+' 被投票放逐（'+topN+' 票）。');
 if(checkWin())return;
 if(exiled.role==='hunter'){
-H.pendingHunter=exiled.id;
+H.pendingHunter=exiled.id;H.hunterReturn='night';
 logLine('🏹 猎人被放逐，他可以开枪带走一人！');
 setPhase('hunter');return;
 }
@@ -1195,7 +1195,11 @@ H.ready[bot.id]=true;broadcast();maybeAdvanceReady();
 }else if(phase==='night-guard'||phase==='night-wolf'||phase==='night-seer'||phase==='night-witch'){
 botNightAction(bot);
 }else if(phase==='discuss'){
-if(bot.alive){H.ready[bot.id]=true;broadcast();maybeAdvanceReady()}
+if(bot.alive){
+setTimeout(function(){
+if(H&&H.phase==='discuss'&&bot.alive){H.ready[bot.id]=true;broadcast();maybeAdvanceReady()}
+},14000+Math.random()*8000);
+}
 }else if(phase==='vote'){
 if(bot.alive&&!bot.idiotFlipped&&!H.votes[bot.id]){
 var choice=botVoteChoice(bot);
