@@ -335,7 +335,7 @@ position:relative}
     <div class="rose-window" aria-hidden="true"></div>
     <h1 class="serif">月夜狼人</h1>
     <p class="hero-en">The Moonlit Village</p>
-    <p class="sub">九个村民 · 三只狼人 · 天黑请闭眼</p>
+    <p class="sub">六个村民 · 两只狼人 · 天黑请闭眼</p>
   </header>
   <div class="card">
     <label for="nick">你的昵称</label>
@@ -349,7 +349,7 @@ position:relative}
     <p class="err" id="home-err"></p>
   </div>
   <details class="fold"><summary>📜 玩法说明</summary><div class="fold-body">
-    9 名玩家：3 狼人、3 村民、预言家、女巫、猎人各 1（人数不够房主可加机器人）。夜里狼人共同选刀、预言家查验一人身份、女巫有一瓶解药一瓶毒药；天亮公布死讯，讨论后投票放逐。猎人死时可开枪带走一人。狼人全灭好人胜，狼人数量≥好人狼人胜。
+    6 名玩家：3 狼人、3 村民、预言家、女巫、猎人各 1（人数不够房主可加机器人）。夜里狼人共同选刀、预言家查验一人身份、女巫有一瓶解药一瓶毒药；天亮公布死讯，讨论后投票放逐。猎人死时可开枪带走一人。狼人全灭好人胜，狼人数量≥好人狼人胜。
   </div></details>
 </div>
 
@@ -509,7 +509,7 @@ seer:{name:'预言家',emoji:'🔮',camp:'good',desc:'每晚查验一人的身�
 witch:{name:'女巫',emoji:'🧪',camp:'good',desc:'有一瓶解药（救活今晚被刀的人）和一瓶毒药（毒死一人），各用一次，同一晚不能双开。'},
 hunter:{name:'猎人',emoji:'🏹',camp:'good',desc:'死时（被刀或被放逐）可以开枪带走一人。被女巫毒死不能开枪。'}
 };
-var ROLE_DECK=['wolf','wolf','wolf','villager','villager','villager','seer','witch','hunter'];
+var ROLE_DECK=['wolf','wolf','villager','seer','witch','hunter'];
 var BOT_NAMES=['阿青','老周','小满','阿棠','子墨','青禾','大刘','小鹿'];
 var BOT_TALK={
 open:['我先表个态，我是好人，昨晚睡得很香。','天亮了，先听听大家怎么说。','我是村民，别乱投我。'],
@@ -635,7 +635,7 @@ connected:true,lastSeen:Date.now(),notices:[],seerChecks:[]};
 function newHostState(room,host){
 return {room:room,hostId:host.id,phase:'lobby',day:0,players:[host],
 ready:{},votes:{},night:{},witch:{save:true,poison:true},pendingHunter:null,
-log:['🌙 房间已创建，等待村民上场（9 人开局）。'],chat:[],results:null,
+log:['🌙 房间已创建，等待村民上场（6 人开局）。'],chat:[],results:null,
 spectators:[],botTalked:{},accusations:[]};
 }
 function logLine(s){H.log.push(s);if(H.log.length>120)H.log=H.log.slice(-120)}
@@ -689,10 +689,10 @@ logLine('👁️ '+(msg.name||'观众')+' 进来观战了。');
 }
 broadcast();return;
 }
-if(H.players.length>=9){sendError(msg,'房间已满（9 人）');return}
+if(H.players.length>=6){sendError(msg,'房间已满（6 人）');return}
 p=newPlayer(msg.id,(msg.name||'玩家').slice(0,10),msg.secret,false);
 H.players.push(p);
-logLine('🧑‍🌾 '+p.name+' 进村了（'+H.players.length+'/9）。');
+logLine('🧑‍🌾 '+p.name+' 进村了（'+H.players.length+'/6）。');
 }else{
 if(p.secret!==msg.secret){sendError(msg,'身份验证失败');return}
 p.lastSeen=Date.now();p.connected=true;if(msg.name)p.name=msg.name.slice(0,10);
@@ -757,7 +757,7 @@ if(phase==='vote')H.votes={};
 broadcast();scheduleBots();
 }
 function hostStart(){
-if(S.role!=='host'||!H||H.players.length!==9)return;
+if(S.role!=='host'||!H||H.players.length!==6)return;
 var deck=shuffle(ROLE_DECK.slice());
 H.players.forEach(function(p,i){p.role=deck[i];p.alive=true;p.seat=i+1;p.seerChecks=[]});
 H.day=0;H.witch={save:true,poison:true};H.accusations=[];H.results=null;H.chat=[];
@@ -906,12 +906,12 @@ setPhase('ended');
 }
 // ---- 房主控制 ----
 function hostAddBot(){
-if(S.role!=='host'||!H||H.phase!=='lobby'||H.players.length>=9)return;
+if(S.role!=='host'||!H||H.phase!=='lobby'||H.players.length>=6)return;
 var used=H.players.map(function(p){return p.name});
 var name=BOT_NAMES.filter(function(n){return used.indexOf(n)<0 && used.indexOf('🤖'+n)<0})[0]||('机器人'+uid(3));
 var bot=newPlayer('bot-'+uid(8),'🤖'+name,'bot-secret-'+uid(8),true);
 H.players.push(bot);
-logLine('🤖 '+bot.name+' 进村了（'+H.players.length+'/9）。');
+logLine('🤖 '+bot.name+' 进村了（'+H.players.length+'/6）。');
 broadcast();
 }
 function hostRemoveBot(){
@@ -1211,8 +1211,8 @@ function render(){
     discuss:'☀️ 白天讨论',vote:'🗳️ 投票放逐',hunter:'🏹 猎人开枪',ended:'🎉 游戏结束'};
   $('phase-title').textContent=(pub.day?'第 '+pub.day+' 天 · ':'')+(titles[pub.phase]||pub.phase);
   var alive=pub.players.filter(function(p){return p.alive}).length;
-  var subs={lobby:'已进村 '+pub.players.length+'/9 人，满 9 人开局',
-    read:'看清你的身份，别让旁边的人偷看（'+pub.readyCount+'/9）',
+  var subs={lobby:'已进村 '+pub.players.length+'/6 人，满 6 人开局',
+    read:'看清你的身份，别让旁边的人偷看（'+pub.readyCount+'/6）',
     'night-wolf':'所有人闭眼，狼人在手机上选刀', 'night-seer':'预言家在手机上查验一人',
     'night-witch':'女巫决定救人、毒人或跳过',
     discuss:'存活 '+alive+' 人 · 盘逻辑，准备好点准备',
@@ -1237,12 +1237,12 @@ function renderMain(pub){
     html+='<div class="card center" style="border-color:#ff8a76"><p>⚠️ 房主连接中断，游戏暂停。<br><span class="hint">房主重新打开页面即可恢复本局。</span></p></div>';
   }
   if(pub.phase==='lobby'){
-    html+='<div class="card"><h3>🐺 9 人局配置</h3><p class="hint">3 狼人 · 3 村民 · 预言家 · 女巫 · 猎人<br>人数不够房主加机器人补位，1 人加 8 机器人也能完整玩一局。</p></div>';
+    html+='<div class="card"><h3>🐺 6 人局配置</h3><p class="hint">2 狼人 · 1 村民 · 预言家 · 女巫 · 猎人<br>人数不够房主加机器人补位，1 人加 5 机器人也能完整玩一局。</p></div>';
     if(S.role==='host'){
-      html+='<button class="btn-ghost" id="btn-addbot" '+(pub.players.length>=9?'disabled':'')+'>🤖 添加机器人补位（'+pub.players.length+'/9）</button>';
-      html+='<button class="btn-gold" id="btn-start" '+(pub.players.length<9?'disabled':'')+'>🌑 天黑请闭眼 · 开局</button>';
+      html+='<button class="btn-ghost" id="btn-addbot" '+(pub.players.length>=6?'disabled':'')+'>🤖 添加机器人补位（'+pub.players.length+'/6）</button>';
+      html+='<button class="btn-gold" id="btn-start" '+(pub.players.length<6?'disabled':'')+'>🌑 天黑请闭眼 · 开局</button>';
     }else html+='<div class="card center"><p>等待房主开局…</p></div>';
-    html+='<div class="card"><h3>👥 已进村（'+pub.players.length+'/9）</h3>'+
+    html+='<div class="card"><h3>👥 已进村（'+pub.players.length+'/6）</h3>'+
       pub.players.map(function(p){
         return '<div class="cast"><div class="face">'+(p.bot?'🤖':'🙂')+'</div><div><b>'+esc(p.name)+'</b>'+
         (p.id===pub.hostId?' <span class="who">房主</span>':'')+'</div></div>';
