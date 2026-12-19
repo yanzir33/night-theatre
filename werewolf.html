@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>月夜狼人 · 手机狼人杀</title>
 <style>
@@ -355,6 +356,40 @@ h1{font-size:44px!important;text-shadow:0 0 24px rgba(201,162,39,.45),0 2px 0 #0
 .chatrow input{flex:1;padding:12px}
 .chatrow .btn-gold{margin-top:0;width:auto;padding:12px 20px!important}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(201,162,39,.5)}
+
+/* ===== 吸血鬼哥特风（用户参考）===== */
+:root{--wine:#4a0e14;--wine2:#2a060b;--bone:#ece2d0;--gold:#a8842c;--gold-dim:rgba(168,132,44,.45)}
+body{background:linear-gradient(180deg,#1c0408,#2a060b 40%,#12030a)!important;color:var(--bone)!important;font-family:'Cormorant Garamond','Noto Serif SC',serif!important;font-size:17px}
+body::before{border-color:var(--gold-dim);outline-color:rgba(168,132,44,.16)}
+h1{font-family:'UnifrakturCook','Noto Serif SC',serif!important;color:var(--bone)!important;text-shadow:none!important;letter-spacing:.06em}
+h2,h3,.serif{font-family:'Cormorant Garamond','Noto Serif SC',serif!important;color:var(--gold)!important;letter-spacing:.14em}
+.card{background:rgba(42,6,11,.72)!important;border:none!important;border-top:1px solid var(--gold-dim)!important;border-bottom:1px solid var(--gold-dim)!important;box-shadow:none!important}
+.card::before,.card::after{color:var(--gold)}
+.btn-gold,.btn-red{background:var(--wine)!important;color:var(--bone)!important;border:1px solid var(--gold)!important;box-shadow:none!important;font-family:'Noto Serif SC',serif}
+.btn-gold:hover,.btn-red:hover{background:#5d121c!important}
+.btn-ghost{background:transparent!important;border:1px solid var(--gold-dim)!important;color:var(--bone)!important;box-shadow:none!important}
+.opt{background:rgba(42,6,11,.6)!important;border:1px solid var(--gold-dim)!important;box-shadow:none!important}
+.opt.sel{background:rgba(74,14,20,.85)!important;border-color:var(--gold)!important;box-shadow:none!important}
+.opt b{color:var(--bone)}
+.opt span{color:rgba(236,226,208,.65)}
+input{background:rgba(18,3,10,.7)!important;border:none!important;border-bottom:1px solid var(--gold-dim)!important;color:var(--bone)!important}
+.paper{background:rgba(28,4,8,.85)!important;border:1px solid var(--gold-dim);color:var(--bone)!important}
+.paper p:first-of-type::first-letter{color:var(--gold);font-family:'UnifrakturCook','Noto Serif SC',serif}
+#phase-title{color:var(--bone);text-shadow:none;font-family:'Noto Serif SC',serif;letter-spacing:.18em}
+#stepper i{background:rgba(168,132,44,.2)}#stepper i.on{background:var(--gold);box-shadow:none}#stepper i.done{background:#7a1f2b}
+.log div{background:transparent;border-left:1px solid var(--gold-dim)}
+.tag{background:var(--wine)!important;color:var(--bone)!important;border:1px solid var(--gold)}
+.secret{border-color:var(--gold-dim);background:rgba(74,14,20,.25)}
+.guide b{color:var(--gold)}
+.ending-hero .e-ic{text-shadow:none}
+.ending-hero .e-name{color:var(--bone);font-family:'Noto Serif SC',serif}
+#splash{background:radial-gradient(ellipse at center,#3a0a12,#12030a)!important}
+#splash .s-title{color:var(--bone)!important;font-family:'Noto Serif SC',serif!important}
+.rose-svg{display:block;width:min(62vw,250px);height:auto;margin:8px auto}
+.rose-spin{transform-origin:50% 50%;animation:roseTurn 90s linear infinite}
+@keyframes roseTurn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rose-spin{animation:none}*{transition:none!important}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -374,7 +409,14 @@ h1{font-size:44px!important;text-shadow:0 0 24px rgba(201,162,39,.45),0 2px 0 #0
 <div id="home">
   <header class="hero">
     <p class="kicker">MOONLIT VILLAGE · WEREWOLF</p>
-    <div class="rose-window" aria-hidden="true"></div>
+    <svg class="rose-svg" viewBox="0 0 200 200" aria-hidden="true">
+<g class="rose-spin"><circle cx="158.0" cy="100.0" r="24" fill="#7a1f2b" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="150.2" cy="129.0" r="24" fill="#4a0e14" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="129.0" cy="150.2" r="24" fill="#a8842c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="100.0" cy="158.0" r="24" fill="#5d121c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="71.0" cy="150.2" r="24" fill="#7a1f2b" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="49.8" cy="129.0" r="24" fill="#4a0e14" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="42.0" cy="100.0" r="24" fill="#a8842c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="49.8" cy="71.0" r="24" fill="#5d121c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="71.0" cy="49.8" r="24" fill="#7a1f2b" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="100.0" cy="42.0" r="24" fill="#4a0e14" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="129.0" cy="49.8" r="24" fill="#a8842c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><circle cx="150.2" cy="71.0" r="24" fill="#5d121c" fill-opacity=".82" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="192.0" y2="100.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="179.7" y2="146.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="146.0" y2="179.7" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="100.0" y2="192.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="54.0" y2="179.7" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="20.3" y2="146.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="8.0" y2="100.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="20.3" y2="54.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="54.0" y2="20.3" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="100.0" y2="8.0" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="146.0" y2="20.3" stroke="#a8842c" stroke-width="1"/><line x1="100" y1="100" x2="179.7" y2="54.0" stroke="#a8842c" stroke-width="1"/>
+<circle cx="100" cy="100" r="92" fill="none" stroke="#a8842c" stroke-width="2"/>
+<circle cx="100" cy="100" r="80" fill="none" stroke="#a8842c" stroke-width=".7"/>
+<circle cx="100" cy="100" r="34" fill="#2a060b" stroke="#a8842c" stroke-width="1.4"/>
+<circle cx="100" cy="100" r="15" fill="#7a1f2b" stroke="#a8842c"/>
+<path d="M100 78 L108 100 L100 122 L92 100 Z" fill="#ece2d0" fill-opacity=".9"/>
+</g></svg>
     <h1 class="serif">月夜狼人</h1>
     <p class="hero-en">The Moonlit Village</p>
     <p class="sub">6—7 人 · 两只狼人 · 天黑请闭眼</p>
